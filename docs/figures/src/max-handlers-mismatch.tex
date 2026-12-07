@@ -46,9 +46,11 @@
     {end of the sketch's object};
 
   \node[note, anchor=north west, align=left] at (0, -0.95)
-    {The library works at its own offsets. Its SET table still fits in the
-     sketch's 103 bytes,\\but registering a reply handler writes the
-     handler's opcode, function and user data\\from byte 103 on, into
-     whatever was placed after the context.};
+    {The library works at its own offsets. With 8, its SET table and the reply
+     count at byte 102\\still fit in the sketch's 103 bytes, but registering a
+     reply handler writes the handler's\\opcode, function and user data from
+     byte 103 on, into whatever was placed after the context.\\With 7 or fewer
+     the object ends before byte 102, so \texttt{crumbs\_init()} already writes
+     past it.};
 \end{tikzpicture}
 \end{document}
