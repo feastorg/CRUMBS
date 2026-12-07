@@ -1,0 +1,56 @@
+% CRUMBS_MAX_HANDLERS defined in the sketch only (docs/architecture.md).
+% Offsets are offsetof() and sizeof() under avr-gcc 7.3.0-atmel3.6.1-arduino7,
+% -mmcu=atmega328p, with -DCRUMBS_MAX_HANDLERS=16 and =8.
+\documentclass[border=6pt]{standalone}
+\usepackage{crumbs-fig}
+\begin{document}
+\begin{tikzpicture}
+  \def\s{0.07}   % cm per byte
+  \def\h{0.8}
+
+  % #1 from byte, #2 to byte, #3 y, #4 fill, #5 label
+  \newcommand{\seg}[5]{%
+    \node[draw, fill=#4, minimum height=\h cm, minimum width={(#2-#1)*\s cm},
+          inner sep=0pt, anchor=south west, font=\footnotesize, align=center]
+      at (#1*\s, #3) {#5};}
+
+  % the library's layout
+  \node[anchor=south west, font=\small] at (0, 3.15)
+    {The library, built with the default \texttt{CRUMBS\_MAX\_HANDLERS} = 16:
+     183 bytes};
+  \seg{0}{21}{2.0}{crumbsHeader}{fixed\\fields}
+  \seg{21}{102}{2.0}{crumbsData}{SET handler table}
+  \seg{102}{183}{2.0}{crumbsIsr}{reply handler table}
+  \foreach \b/\a in {0/south, 21/south, 102/south, 183/south}
+    \node[note, font=\ttfamily\scriptsize, anchor=\a] at (\b*\s, 2.0+\h) {\b};
+
+  % the sketch's object
+  \node[anchor=south west, font=\small] at (0, 1.15)
+    {The sketch, with \texttt{\#define CRUMBS\_MAX\_HANDLERS 8}:
+     allocates 103 bytes};
+  \seg{0}{21}{0}{crumbsHeader}{fixed\\fields}
+  \seg{21}{62}{0}{crumbsData}{SET\\handlers}
+  \seg{62}{103}{0}{crumbsIsr}{reply\\handlers}
+  \node[draw, pattern=north east lines, pattern color=crumbsStretch,
+        minimum height=\h cm, minimum width={80*\s cm}, anchor=south west]
+    at (103*\s, 0) {};
+  \node[note, fill=white, inner sep=2pt] at (143*\s, 0.5*\h)
+    {not the context};
+  \foreach \b/\a in {0/north, 21/north, 62/north, 103/north west}
+    \node[note, font=\ttfamily\scriptsize, anchor=\a] at (\b*\s, -0.05) {\b};
+
+  % end of the sketch's object, carried up through the library's row
+  \draw[crumbsStretch, dashed, thick] (103*\s, -0.45) -- (103*\s, 1.1)
+                                      (103*\s, 1.75) -- (103*\s, 2.0+\h);
+  \node[note, text=crumbsStretch, anchor=north west] at (103*\s+0.05, -0.3)
+    {end of the sketch's object};
+
+  \node[note, anchor=north west, align=left] at (0, -0.95)
+    {The library works at its own offsets. With 8, its SET table and the reply
+     count at byte 102\\still fit in the sketch's 103 bytes, but registering a
+     reply handler writes the handler's\\opcode, function and user data from
+     byte 103 on, into whatever was placed after the context.\\With 7 or fewer
+     the object ends before byte 102, so \texttt{crumbs\_init()} already writes
+     past it.};
+\end{tikzpicture}
+\end{document}

@@ -303,6 +303,10 @@ struct, and the library then writes past the end of it. Set it with a build
 flag (`build_flags = -DCRUMBS_MAX_HANDLERS=8`) and, on startup, check
 `crumbs_context_size() == sizeof(crumbs_context_t)`, as `hello_peripheral` does.
 
+![Two layouts of crumbs_context_t on one byte scale. The library, built with the default CRUMBS_MAX_HANDLERS of 16, is 183 bytes: fixed fields at 0 to 20, the SET handler table at 21 to 101, the reply handler table at 102 to 182. The sketch, with #define CRUMBS_MAX_HANDLERS 8, allocates 103 bytes: fixed fields at 0 to 20, SET handlers at 21 to 61, reply handlers at 62 to 102. Bytes 103 to 182 are not the context. With 8, the library's SET table and its reply count at byte 102 still fit in the sketch's 103 bytes, but registering a reply handler writes from byte 103 on, into whatever was placed after the context. With 7 or fewer the object ends before byte 102, so crumbs_init() already writes past it.](figures/max-handlers-mismatch.svg)
+
+*`CRUMBS_MAX_HANDLERS` defined in the sketch only, on an ATmega328P (`offsetof` and `sizeof` under avr-gcc 7.3.0-atmel3.6.1-arduino7 with `-DCRUMBS_MAX_HANDLERS=16` and `=8`). The startup check catches it: `crumbs_context_size()` returns 183 and the sketch's `sizeof(crumbs_context_t)` is 103.*
+
 ## Memory
 
 No allocation anywhere; every buffer is the caller's or on the stack.
