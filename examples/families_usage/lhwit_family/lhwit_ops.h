@@ -12,8 +12,8 @@
  * Include this single header in your controller applications to access
  * all operations for the LHWIT family.
  *
- * Also provides version parsing and compatibility checking helpers
- * for controller-side version verification (opcode 0x00 convention, docs/protocol.md).
+ * Also provides compatibility checking helpers for the GET_VERSION reply
+ * (opcode 0x00, docs/protocol.md), which crumbs_version_decode() parses.
  */
 
 #ifndef LHWIT_OPS_H
@@ -26,43 +26,6 @@
 #include "crumbs_version.h"
 
 #include <stdio.h> /* for sprintf */
-
-/* ============================================================================
- * Version Parsing (Controller Side)
- * ============================================================================ */
-
-/**
- * @brief Parse version info from opcode 0x00 response payload.
- *
- * Per the opcode 0x00 convention in docs/protocol.md, the reply is 5 bytes:
- *   [CRUMBS_VERSION:u16][module_major:u8][module_minor:u8][module_patch:u8]
- *
- * @param data       Pointer to payload data (reply.data)
- * @param len        Length of payload (reply.data_len)
- * @param crumbs_ver Output: CRUMBS_VERSION (may be NULL)
- * @param mod_major  Output: module major version (may be NULL)
- * @param mod_minor  Output: module minor version (may be NULL)
- * @param mod_patch  Output: module patch version (may be NULL)
- * @return 0 on success, -1 if payload too short
- */
-static inline int lhwit_parse_version(const uint8_t *data, uint8_t len,
-                                      uint16_t *crumbs_ver,
-                                      uint8_t *mod_major,
-                                      uint8_t *mod_minor,
-                                      uint8_t *mod_patch)
-{
-    if (len < 5)
-        return -1;
-    if (crumbs_ver)
-        *crumbs_ver = data[0] | ((uint16_t)data[1] << 8);
-    if (mod_major)
-        *mod_major = data[2];
-    if (mod_minor)
-        *mod_minor = data[3];
-    if (mod_patch)
-        *mod_patch = data[4];
-    return 0;
-}
 
 /**
  * @brief Check if CRUMBS library version is compatible.

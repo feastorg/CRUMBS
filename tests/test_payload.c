@@ -12,7 +12,6 @@
 
 #define TEST_OPS(X)                 \
     X(TEST_OP_SET_ALL, 0x01)        \
-    X(TEST_OP_GET_VERSION, 0x00)    \
     X(TEST_OP_SET_PAIR, 0x02)       \
     X(TEST_OP_GET_ALL, 0x80)        \
     X(TEST_OP_LAST, 0xFF)
@@ -40,7 +39,6 @@ static int test_family(void)
     const char *t = "family";
     TEST_ASSERT_EQ(t, TEST_TYPE_ID, 0x5A, "type id");
     TEST_ASSERT_EQ(t, TEST_OP_SET_ALL, 0x01, "first opcode");
-    TEST_ASSERT_EQ(t, TEST_OP_GET_VERSION, 0x00, "opcode 0x00 is allowed");
     TEST_ASSERT_EQ(t, TEST_OP_GET_ALL, 0x80, "a GET opcode");
     TEST_ASSERT_EQ(t, TEST_OP_LAST, 0xFF, "0xFF is allowed");
     TEST_ASSERT_EQ(t, (int)sizeof(uint8_t), (int)sizeof((uint8_t)TEST_OP_GET_ALL), "usable as a byte");

@@ -92,6 +92,21 @@ extern "C"
 #define CRUMBS_CMD_SET_REPLY 0xFE
 
 /**
+ * @brief Reserved opcode for the version query (GET_VERSION), since protocol 1.2.
+ *
+ * A peripheral answers it with the five-byte payload
+ * crumbs_build_version_reply() builds: [CRUMBS_VERSION:u16][major][minor][patch].
+ * The firmware answers it, not the library, since the module version is the
+ * firmware's own; crumbs_version_decode() parses the reply. It is also the
+ * requested opcode after crumbs_init(), so a bare read returns it. Family
+ * headers may not declare it (CRUMBS_DEFINE_FAMILY).
+ */
+#define CRUMBS_CMD_GET_VERSION 0x00
+
+/** @brief Payload length of the GET_VERSION reply; longer replies are an extension. */
+#define CRUMBS_VERSION_PAYLOAD_LEN 5u
+
+/**
  * @brief Reserved opcode for the acknowledgement query (GET_ACK).
  *
  * A controller stages it with SET_REPLY like any GET opcode. The library
@@ -309,8 +324,8 @@ extern "C"
          * stores it here. The user's on_request callback should switch on this
          * value to determine which data to return.
          *
-         * Initialized to 0. By convention, opcode 0 means "default reply"
-         * (recommended: return device/version info).
+         * Initialized to CRUMBS_CMD_GET_VERSION (0x00), so a read with no
+         * SET_REPLY before it returns the version reply.
          */
         uint8_t requested_opcode;
 
@@ -383,6 +398,30 @@ extern "C"
         uint8_t status;  /**< CRUMBS_ACK_NONE, _APPLIED, _REFUSED or _REJECTED. */
         uint8_t reason;  /**< Refusal reason (the firmware's) or CRUMBS_ACK_REJECT_*; 0 when applied. */
     } crumbs_ack_t;
+
+    /**
+     * @brief A peripheral's version, as the GET_VERSION reply carries it.
+     */
+    typedef struct
+    {
+        uint16_t crumbs_version; /**< CRUMBS_VERSION of the library the peripheral was built with. */
+        uint8_t major;           /**< Module firmware major version. */
+        uint8_t minor;           /**< Module firmware minor version. */
+        uint8_t patch;           /**< Module firmware patch version. */
+    } crumbs_version_info_t;
+
+    /**
+     * @brief Parse a GET_VERSION (opcode 0x00) reply.
+     *
+     * The inverse of crumbs_build_version_reply().
+     *
+     * @param reply A decoded reply frame.
+     * @param out   Filled from the first five payload bytes; untouched on failure.
+     * @return 0 on success; -1 for NULL arguments; CRUMBS_RX_REPLY_MISMATCH
+     *         if the opcode is not CRUMBS_CMD_GET_VERSION or the payload is
+     *         shorter than CRUMBS_VERSION_PAYLOAD_LEN (longer is accepted).
+     */
+    int crumbs_version_decode(const crumbs_message_t *reply, crumbs_version_info_t *out);
 
     /**
      * @brief Initialize a CRUMBS context.

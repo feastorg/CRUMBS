@@ -132,7 +132,10 @@ static void on_request(crumbs_context_t *ctx, crumbs_message_t *reply)
 {
     switch (ctx->requested_opcode)
     {
-    case 0: /* Default reply - device info */
+    case CRUMBS_CMD_GET_VERSION:
+        crumbs_build_version_reply(reply, MOCK_TYPE_ID, 1, 0, 0);
+        break;
+
     case MOCK_OP_GET_INFO:
     {
         const char *info = "MockDev v1.0";
