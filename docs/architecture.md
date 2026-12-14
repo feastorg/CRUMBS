@@ -268,7 +268,7 @@ flowchart TD
 *One header, compiled into both sides. What the compiler checks is below.*
 
 What the compiler enforces: the type is `0x01`–`0xFF`; every opcode is
-`0x00`–`0xFF`, not `0xFD` or `0xFE`, and distinct from the others (a duplicate would
+`0x01`–`0xFF`, not `0xFD` or `0xFE`, and distinct from the others (a duplicate would
 otherwise make one `crumbs_register_handler` call silently replace another);
 each payload's field list sums to the length declared beside it and fits in
 27 bytes; and two sides that go through the generated codec read and write

@@ -89,5 +89,6 @@ def test_the_protocol_constants_match_the_headers():
 
     assert crumbs_i2c.MAX_PAYLOAD == define("CRUMBS_MAX_PAYLOAD")
     assert crumbs_i2c.SET_REPLY == define("CRUMBS_CMD_SET_REPLY")
+    assert crumbs_i2c.GET_VERSION == define("CRUMBS_CMD_GET_VERSION")
     assert crumbs_i2c.TYPE_ID_ANY == define("CRUMBS_TYPE_ID_ANY")
     assert crumbs_i2c.MAX_FRAME == 3 + define("CRUMBS_MAX_PAYLOAD") + 1

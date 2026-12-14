@@ -381,10 +381,11 @@ extern "C"
      * ============================================================================ */
 
     /**
-     * @brief Build standard version reply for opcode 0x00.
+     * @brief Build the GET_VERSION reply (opcode 0x00).
      *
-     * Builds a reply message following the opcode 0x00 convention defined in
-     * docs/protocol.md:
+     * Builds the reply protocol 1.2 requires for the reserved opcode 0x00
+     * (CRUMBS_CMD_GET_VERSION, docs/protocol.md); crumbs_version_decode()
+     * parses it:
      *   [CRUMBS_VERSION:u16][module_major:u8][module_minor:u8][module_patch:u8]
      *
      * Total payload: 5 bytes

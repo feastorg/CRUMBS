@@ -53,7 +53,7 @@ bytes; every read fails with `-1` when `offset + width > len`.
 | `crumbs_msg_add_bytes(msg, data, len)` | Append raw bytes; `len == 0` is a no-op. |
 | `crumbs_msg_read_u8`, `crumbs_msg_read_u16`, `crumbs_msg_read_u32`, `crumbs_msg_read_i8`, `crumbs_msg_read_i16`, `crumbs_msg_read_i32`, `crumbs_msg_read_float` `(data, len, offset, *out)` | Read one value from a payload. |
 | `crumbs_msg_read_bytes(data, len, offset, out, count)` | Copy raw bytes out. |
-| `crumbs_build_version_reply(reply, type_id, major, minor, patch)` | The opcode `0x00` reply: `CRUMBS_VERSION` (u16) then the three module bytes. Returns `0`, or `-1` for `NULL`. |
+| `crumbs_build_version_reply(reply, type_id, major, minor, patch)` | The GET_VERSION (`0x00`) reply: `CRUMBS_VERSION` (u16) then the three module bytes. Returns `0`, or `-1` for `NULL`. |
 
 ## Peripheral — `crumbs.h`
 
@@ -68,6 +68,7 @@ bytes; every read fails with `-1` when `offset + width > len`.
 | `crumbs_handler_fn` | `fn(ctx, opcode, data, data_len, user_data)`. `data` is never `NULL`. |
 | `crumbs_reply_fn` | `fn(ctx, reply, user_data)`: fill `reply`; an untouched reply goes out as `00 00 00 00`. |
 | `CRUMBS_CMD_SET_REPLY` | `0xFE`. Never dispatched to user code. |
+| `CRUMBS_CMD_GET_VERSION` | `0x00`, reserved since protocol 1.2. The firmware answers it with `crumbs_build_version_reply()`; also the requested opcode after `crumbs_init()`. |
 | `crumbs_refuse(ctx, reason)` | From `on_message` or a SET handler: report the command being dispatched as refused, with a reason byte the family defines. `-1` for `NULL` or outside a dispatch. |
 | `CRUMBS_RX_TYPE_MISMATCH` | `-8`: frame carried another non-zero type. Not a CRC error. |
 
@@ -79,6 +80,9 @@ bytes; every read fails with `-1` when `offset + width > len`.
 | `crumbs_controller_read(ctx, target_addr, *out_msg, read_fn, read_ctx)` | Read 31 bytes, trim, decode. `-1` short read or bad header, `-2` CRC, `0` with `out_msg` filled. Accepts any identity. |
 | `crumbs_controller_read_expect(ctx, target_addr, expect_type_id, expect_opcode, *out_msg, read_fn, read_ctx)` | `crumbs_controller_read` plus an identity check; `CRUMBS_RX_REPLY_MISMATCH` with `out_msg` still filled. `expect_type_id == CRUMBS_TYPE_ID_ANY` skips the type half; the opcode is always compared. |
 | `CRUMBS_RX_REPLY_MISMATCH` | `-7`. |
+| `CRUMBS_VERSION_PAYLOAD_LEN` | 5: `[CRUMBS_VERSION:u16][major][minor][patch]`. |
+| `crumbs_version_info_t` | `crumbs_version`, `major`, `minor`, `patch`, as the GET_VERSION reply carries them. |
+| `crumbs_version_decode(reply, *out)` | Parse a GET_VERSION reply, the inverse of `crumbs_build_version_reply()`. `-1` `NULL`; `-7` another opcode or a payload under 5 bytes; longer is accepted. |
 
 ### SET acknowledgement — `crumbs.h`
 
@@ -102,7 +106,7 @@ The wire format is [GET_ACK](protocol.md#get_ack-0xfd-the-set-acknowledgement).
 | `CRUMBS_RX_ACK_UNKNOWN` | `-10`: the acknowledgement cannot say whether the SET was applied (the peripheral restarted, or its counter came round). |
 | `crumbs_device_t` | `ctx`, `addr`, `write_fn`, `read_fn`, `delay_fn`, `io`: one bound target for the wrappers and raw helpers. |
 | `crumbs_ops_can_send(dev)` / `crumbs_ops_can_get(dev)` | Whether `dev` has what a send (context + write) or a get (also read + delay) needs. |
-| `CRUMBS_DEFINE_FAMILY(PREFIX, type_id, OPS)` | From an `X(NAME, value)` list: `PREFIX_TYPE_ID` and one enum constant per opcode. Fails the build if the type is not `0x01`–`0xFF`, an opcode is above `0xFF` or is `0xFD` or `0xFE`, or two opcodes share a value. |
+| `CRUMBS_DEFINE_FAMILY(PREFIX, type_id, OPS)` | From an `X(NAME, value)` list: `PREFIX_TYPE_ID` and one enum constant per opcode. Fails the build if the type is not `0x01`–`0xFF`, an opcode is above `0xFF` or is `0x00`, `0xFD` or `0xFE`, or two opcodes share a value. |
 | `CRUMBS_DEFINE_PAYLOAD(name, wire_bytes, FIELDS)` | From an `X(type, name)` list (`u8 u16 u32 i8 i16 i32 float`, wire order): `name_t`, `name_wire_size`, `name_pack(msg, *v)` (appends; `-1` if it would exceed 27) and `name_unpack(data, len, *v)` (`-1` if `len < name_wire_size`; longer accepted). Fails the build if the list does not sum to `wire_bytes` or `wire_bytes` exceeds 27. `name_unpack` is a `parse_fn` for `CRUMBS_DEFINE_GET_OP`. |
 | `CRUMBS_STATIC_ASSERT(cond, msg)` | `static_assert` / `_Static_assert`, usable at file scope in C11 and C++11. |
 | `CRUMBS_DEFINE_SEND_OP(family, name, type_id, opcode, param_decl, pack_stmt)` | Defines `family_send_name(dev, param)`: one SET with one parameter, usually a payload struct pointer and its `_pack` call. `-1` for an unbound device or when `pack_stmt` returns non-zero, else the send code. |

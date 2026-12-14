@@ -19,6 +19,7 @@ from typing import NamedTuple, Protocol
 
 from crumbs_i2c._frame import (
     GET_ACK,
+    GET_VERSION,
     MAX_FRAME,
     SET_REPLY,
     TYPE_ID_ANY,
@@ -187,8 +188,8 @@ def decode_version(reply: Message) -> Version:
     """The version in an opcode 0x00 reply: a little-endian u16, then three
     bytes. Raises ReplyMismatch for another opcode's reply or a payload
     under five bytes; longer payloads are accepted, as an extension."""
-    if reply.opcode != 0x00 or len(reply.data) < 5:
-        raise ReplyMismatch(reply, TYPE_ID_ANY, 0x00)
+    if reply.opcode != GET_VERSION or len(reply.data) < 5:
+        raise ReplyMismatch(reply, TYPE_ID_ANY, GET_VERSION)
     data = reply.data
     return Version(int.from_bytes(data[:2], "little"), data[2], data[3], data[4])
 
@@ -295,7 +296,7 @@ class Controller:
         """The device's version reply: a query for opcode 0x00, retried as
         any query is, then parsed. Raises what query() and decode_version()
         raise."""
-        reply = self.query(address, type_id=type_id, opcode=0x00)
+        reply = self.query(address, type_id=type_id, opcode=GET_VERSION)
         return decode_version(reply)
 
     def read_ack(self, address: int) -> Ack:
@@ -314,7 +315,7 @@ class Controller:
         0x00) decodes and reports a CRUMBS_VERSION of at least
         ACK_MIN_VERSION. An older device's echo of GET_ACK can form a valid
         record whose counter never moves; its version reply cannot."""
-        reply = self.query(address, type_id=TYPE_ID_ANY, opcode=0x00)
+        reply = self.query(address, type_id=TYPE_ID_ANY, opcode=GET_VERSION)
         version = decode_version(reply).crumbs_version
         if version < ACK_MIN_VERSION:
             raise ReplyMismatch(

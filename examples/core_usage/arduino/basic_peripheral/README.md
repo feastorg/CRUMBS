@@ -8,7 +8,7 @@ A peripheral with two commands and two queries, dispatched by hand in
 - SET `0x01` stores up to 10 payload bytes; SET `0x02` clears them. Each
   frame prints `RX: cmd=<op> len=<n>` and `Data stored` / `Data cleared` /
   `Unknown command`.
-- GET `0x00` replies the 5-byte version convention
+- GET `0x00` (GET_VERSION) replies the 5-byte version reply
   (`CRUMBS_VERSION` little-endian, then 1, 0, 0), packed by hand; GET `0x80`
   replies the stored bytes. The reply's opcode is whatever was requested.
 - Boot prints `Basic peripheral ready at 0x10`.

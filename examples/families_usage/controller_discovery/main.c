@@ -346,10 +346,10 @@ static int cmd_scan(crumbs_context_t *ctx, crumbs_linux_i2c_t *lw)
 
         printf("[0x%02X] %s\n", dev->dev.addr, name);
 
-        /* Query version (opcode 0x00) via SET_REPLY */
+        /* Query version (GET_VERSION, opcode 0x00) via SET_REPLY */
         crumbs_message_t query, reply;
         crumbs_msg_init(&query, 0, CRUMBS_CMD_SET_REPLY);
-        crumbs_msg_add_u8(&query, 0x00);
+        crumbs_msg_add_u8(&query, CRUMBS_CMD_GET_VERSION);
 
         uint8_t buf[8];
         size_t len = crumbs_encode_message(&query, buf, sizeof(buf));
@@ -368,14 +368,17 @@ static int cmd_scan(crumbs_context_t *ctx, crumbs_linux_i2c_t *lw)
         }
 
         /* Parse version */
-        if (lhwit_parse_version(reply.data, reply.data_len,
-                                &dev->crumbs_ver, &dev->mod_major,
-                                &dev->mod_minor, &dev->mod_patch) != 0)
+        crumbs_version_info_t ver;
+        if (crumbs_version_decode(&reply, &ver) != 0)
         {
             printf("       ! Invalid version format\n");
             dev->compat = -99;
             continue;
         }
+        dev->crumbs_ver = ver.crumbs_version;
+        dev->mod_major = ver.major;
+        dev->mod_minor = ver.minor;
+        dev->mod_patch = ver.patch;
 
         /* Display version info */
         char ver_str[12], ctrl_ver_str[12];
