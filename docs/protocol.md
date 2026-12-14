@@ -149,10 +149,11 @@ and reply handlers well inside 25 ms between them keeps CRUMBS usable on
 SMBus-timed controllers.
 
 And a Raspberry Pi 4 controller (`i2c-bcm2835`) loses bytes around a
-peripheral's clock stretch unless the bus is slow. Measured on one rig on
-2026-10-07 (Pi 4, kernel 6.18, core clock pinned with `core_freq_min=500`, two
-ATmega328P peripherals on CRUMBS 0.12.5), with 300 `GET_STATE` queries and 100
-SET frames per board at each rate:
+peripheral's clock stretch unless the bus is slow. Measured on the
+[direct bus](platform-setup.md#the-direct-bus) on 2026-10-07 (Pi 4, kernel
+6.18, core clock pinned with `core_freq_min=500`, two ATmega328P peripherals
+on CRUMBS 0.12.5), with 300 `GET_STATE` queries and 100 SET frames per board
+at each rate:
 
 | Measured SCL | SETs applied | Bad `GET_STATE` replies |
 | --- | --- | --- |
