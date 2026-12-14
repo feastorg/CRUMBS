@@ -76,7 +76,6 @@ extern "C"
 /**
  * @brief Request device info (version string).
  * Payload: none (reply contains device info string)
- * Note: Also returned as default (opcode 0) reply.
  */
 #define MOCK_OP_GET_INFO 0x82
 
