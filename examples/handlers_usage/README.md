@@ -16,7 +16,7 @@ Type `0x10`, address `0x10`.
 | `0x03` | `MOCK_OP_TOGGLE` | SET: heartbeat on/off |
 | `0x80` | `MOCK_OP_GET_ECHO` | reply: the stored bytes |
 | `0x81` | `MOCK_OP_GET_STATUS` | reply: `[state:u8][period_ms:u16]` |
-| `0x82` | `MOCK_OP_GET_INFO` | reply: ASCII `MockDev v1.0` (also the answer to opcode `0x00`) |
+| `0x82` | `MOCK_OP_GET_INFO` | reply: ASCII `MockDev v1.0` |
 
 Wrappers: `mock_send_echo(dev, data, len)`, `mock_send_heartbeat(dev,
 period_ms)`, `mock_send_toggle(dev)`, `mock_get_echo(dev, &mock_echo_result_t)`,

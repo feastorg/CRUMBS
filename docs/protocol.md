@@ -22,7 +22,7 @@ everything inside the transaction is one CRUMBS frame.
 | Field      | Meaning                                                          |
 | ---------- | ---------------------------------------------------------------- |
 | `type_id`  | Device class the frame is addressed to or comes from. `0x00` = any. |
-| `opcode`   | Command or query identifier, scoped to the `type_id`. `0xFD` and `0xFE` are reserved. |
+| `opcode`   | Command or query identifier, scoped to the `type_id`. `0x00`, `0xFD` and `0xFE` are reserved. |
 | `data_len` | Payload length, `0`–`27`.                                        |
 | `data`     | Opaque bytes; the application defines the layout.                |
 | `crc8`     | CRC-8 over the preceding `3 + data_len` bytes.                   |
@@ -371,9 +371,9 @@ The controller-side scanners take one of two probes:
   CRC-consistent is reported as present; the tests keep a deliberate example.
   In non-strict mode an address whose read did not decode is written an
   all-zero frame (`00 00 00 00`) and read once more. A CRUMBS peripheral
-  dispatches that frame as an opcode-`0x00` SET with no payload, so a family
-  that binds SET opcode `0x00` will see it; a 24Cxx EEPROM takes it as a page
-  write.
+  dispatches that frame as an opcode-`0x00` SET with no payload, so
+  `on_message`, or a handler registered for `0x00` at run time, sees it; no
+  family header can declare `0x00`. A 24Cxx EEPROM takes it as a page write.
 - **Address probe** (`crumbs_arduino_scan`, `crumbs_linux_scan`): I²C-level only.
   Strict mode reads one byte, which consumes a byte from whatever device
   answers; non-strict mode is an address-only ACK check. Neither decodes a

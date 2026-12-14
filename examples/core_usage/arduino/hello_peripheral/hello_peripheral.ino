@@ -5,6 +5,7 @@
 
 #include <crumbs.h>
 #include <crumbs_arduino.h>
+#include <crumbs_message_helpers.h>
 #include "config.h"
 
 crumbs_context_t ctx;
@@ -35,8 +36,13 @@ void on_message(crumbs_context_t *ctx, const crumbs_message_t *msg)
 
 void on_request(crumbs_context_t *ctx, crumbs_message_t *reply)
 {
+    if (ctx->requested_opcode == CRUMBS_CMD_GET_VERSION)
+    {
+        crumbs_build_version_reply(reply, DEVICE_TYPE_ID, 1, 0, 0);
+        return;
+    }
     reply->type_id = DEVICE_TYPE_ID;
-    reply->opcode = DEFAULT_REPLY_OPCODE;
+    reply->opcode = COUNTER_REPLY_OPCODE;
     reply->data_len = 1;
     reply->data[0] = counter;
 }

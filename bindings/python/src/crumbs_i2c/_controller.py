@@ -315,7 +315,7 @@ class Controller:
         0x00) decodes and reports a CRUMBS_VERSION of at least
         ACK_MIN_VERSION. An older device's echo of GET_ACK can form a valid
         record whose counter never moves; its version reply cannot."""
-        reply = self.query(address, type_id=TYPE_ID_ANY, opcode=0x00)
+        reply = self.query(address, type_id=TYPE_ID_ANY, opcode=GET_VERSION)
         version = decode_version(reply).crumbs_version
         if version < ACK_MIN_VERSION:
             raise ReplyMismatch(

@@ -14,7 +14,8 @@ All notable changes to CRUMBS are documented in this file.
 
 ### Changed
 
-- **A family header that declares opcode `0x00` no longer compiles.** `CRUMBS_DEFINE_FAMILY` refuses it, with "every opcode must be 0x01-0xFF and not 0xFD or 0xFE" (the message for `0xFD`, `0xFE` and an opcode above `0xFF` changes to match); answer `0x00` from `on_request` or a reply handler instead, as every family in this repository and bread-crumbs-contracts already does. `tests/compile_fail/opcode_get_version.c` checks it.
+- **A family header that declares opcode `0x00` no longer compiles.** `CRUMBS_DEFINE_FAMILY` refuses it, with "every opcode must be 0x01-0xFF and not 0xFD or 0xFE" (the message for `0xFD`, `0xFE` and an opcode above `0xFF` changes to match); answer `0x00` from `on_request` or a reply handler instead, as the LHWIT family and bread-crumbs-contracts already do. `tests/compile_fail/opcode_get_version.c` checks it.
+- `protocol.md` makes the version reply a "must" where it was a "should". Two examples did not give it: `hello_peripheral` answered every read with its counter under opcode `0x00`, and `mock_peripheral` answered `0x00` with its GET_INFO string. `hello_peripheral` now answers `0x00` with `crumbs_build_version_reply()` and returns the counter under `0x80`, which `hello_controller` now requests; `mock_peripheral` answers `0x00` with the version reply.
 - Documentation: `protocol.md` makes the version reply normative ("must"), lists `0x00` with `0xFD` and `0xFE` as reserved, and the opcode map draws `0x00` as reserved by the protocol.
 
 - The PlatformIO examples' `esp32dev` envs pin `platform = espressif32@8.0.0` (Arduino-ESP32 core 3). On core 3 the `Servo` library does not build (`ledcSetup` was removed), so the lhwit servo peripheral's `esp32dev` env uses `ESP32Servo`, and drives GPIO 18 and 19, since GPIO 9 and 10 belong to the ESP32 module's flash. The AVR envs keep `Servo` on D9 and D10. (#134)

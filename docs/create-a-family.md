@@ -51,7 +51,8 @@ CRUMBS_DEFINE_PAYLOAD(therm_temp, 4, THERM_TEMP_FIELDS)
 
 `CRUMBS_DEFINE_FAMILY` gives you `THERM_TYPE_ID` and the opcode constants and
 refuses to compile a type of `0x00` (the wildcard), an opcode above `0xFF` or
-equal to `0xFD` (GET_ACK) or `0xFE` (SET_REPLY), or two opcodes with one value. Pick a type unused
+equal to `0x00` (GET_VERSION), `0xFD` (GET_ACK) or `0xFE` (SET_REPLY), or two
+opcodes with one value. Pick a type unused
 by any other family that will share a controller.
 
 `CRUMBS_DEFINE_PAYLOAD(name, bytes, FIELDS)` gives you `name_t`,
