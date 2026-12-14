@@ -6,7 +6,16 @@ All notable changes to CRUMBS are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Opcode `0x00` is reserved, **protocol 1.2**: `CRUMBS_CMD_GET_VERSION`. It had been the version reply by convention, which `crumbs_controller_send_confirmed()` already relied on. The firmware still answers it with `crumbs_build_version_reply()`, since the module version is its own; the wire bytes are unchanged, so peripherals and controllers built before this work as before.
+- `crumbs_version_decode(reply, *out)` parses the version reply into a `crumbs_version_info_t`, the inverse of `crumbs_build_version_reply()`: `-1` for `NULL`, `CRUMBS_RX_REPLY_MISMATCH` for another opcode or a payload under `CRUMBS_VERSION_PAYLOAD_LEN` (5) bytes. `crumbs_controller_send_confirmed()` uses it, and the families_usage `controller_discovery` example uses it in place of `lhwit_parse_version()`, which is removed.
+- Python binding: `GET_VERSION`, which `decode_version` and `Controller.get_version` use.
+
 ### Changed
+
+- **A family header that declares opcode `0x00` no longer compiles.** `CRUMBS_DEFINE_FAMILY` refuses it, with "every opcode must be 0x01-0xFF and not 0xFD or 0xFE" (the message for `0xFD`, `0xFE` and an opcode above `0xFF` changes to match); answer `0x00` from `on_request` or a reply handler instead, as every family in this repository and bread-crumbs-contracts already does. `tests/compile_fail/opcode_get_version.c` checks it.
+- Documentation: `protocol.md` makes the version reply normative ("must"), lists `0x00` with `0xFD` and `0xFE` as reserved, and the opcode map draws `0x00` as reserved by the protocol.
 
 - The PlatformIO examples' `esp32dev` envs pin `platform = espressif32@8.0.0` (Arduino-ESP32 core 3). On core 3 the `Servo` library does not build (`ledcSetup` was removed), so the lhwit servo peripheral's `esp32dev` env uses `ESP32Servo`, and drives GPIO 18 and 19, since GPIO 9 and 10 belong to the ESP32 module's flash. The AVR envs keep `Servo` on D9 and D10. (#134)
 - Documentation: `protocol.md` draws the frame and a GET on the bus as figures built from TikZ sources in `docs/figures/src/` by `scripts/build_figures.sh`, in place of the ASCII art. CI's `figures` job checks that every source has a committed SVG and compiles. (#132)

@@ -1,11 +1,12 @@
 # Protocol
 
-**CRUMBS protocol 1.1.** The frame below has been the wire format since library
+**CRUMBS protocol 1.2.** The frame below has been the wire format since library
 0.7; SET_REPLY (opcode `0xFE`) was added in 0.10.0, receivers have rejected
-over-long buffers since 0.12.4, and protocol 1.1 adds the SET acknowledgement
-(GET_ACK, opcode `0xFD`). Nothing on the wire changes incompatibly without a
-new protocol major version; an addition that older peripherals and
-controllers can ignore is a minor version. This document is normative; the
+over-long buffers since 0.12.4, protocol 1.1 adds the SET acknowledgement
+(GET_ACK, opcode `0xFD`), and protocol 1.2 reserves opcode `0x00` for the
+version reply (GET_VERSION), which had been a convention. Nothing on the
+wire changes incompatibly without a new protocol major version; an addition
+that older peripherals and controllers can ignore is a minor version. This document is normative; the
 library version (`CRUMBS_VERSION`) is a separate number and moves
 independently.
 
@@ -325,27 +326,30 @@ told apart by address. Each type owns an independent opcode space.
 
 ### `opcode`
 
-![The opcode space of one type, not to scale: 0x00 version; 0x01–0x7F SET commands; 0x80–0xFC GET queries; 0xFD GET_ACK and 0xFE SET_REPLY, reserved by the library; 0xFF a GET query. Everything but 0xFD and 0xFE is free per type, and the names are the convention.](figures/opcode-map.svg)
+![The opcode space of one type, not to scale: 0x00 GET_VERSION, reserved by the protocol; 0x01–0x7F SET commands; 0x80–0xFC GET queries; 0xFD GET_ACK and 0xFE SET_REPLY, reserved by the library; 0xFF a GET query. 0x01 to 0xFC and 0xFF are free per type, and the names are the convention.](figures/opcode-map.svg)
 
-`0xFE` (SET_REPLY) and `0xFD` (GET_ACK, the SET acknowledgement, since
-protocol 1.1) are reserved. Every other opcode is free per type. By
-convention `0x00` is [version information](#opcode-0x00-version-information),
-SET commands sit low and GET queries from `0x80` up, so a reply's opcode says
-what it is.
-
-`0x00` is an ordinary opcode to the library; only the convention gives it
-meaning.
+Three opcodes are reserved: `0x00` (GET_VERSION, the
+[version reply](#opcode-0x00-version-information), since protocol 1.2),
+`0xFD` (GET_ACK, the SET acknowledgement, since protocol 1.1) and `0xFE`
+(SET_REPLY). The library answers `0xFD` and `0xFE` itself; the firmware
+answers `0x00`, since the module version is its own, in the format below. A
+family header that declares any of the three does not compile
+(`CRUMBS_DEFINE_FAMILY`). Every other opcode is free per type. By
+convention SET commands sit low and GET queries from `0x80` up, so a reply's
+opcode says what it is.
 
 ### Opcode `0x00`: version information
 
-A peripheral should answer opcode `0x00` with five bytes: the
+A peripheral must answer opcode `0x00` (`CRUMBS_CMD_GET_VERSION`) with five
+bytes: the
 `CRUMBS_VERSION` of the library it was built with, little-endian, then its
 module version as major, minor and patch.
 
 ![The version reply, nine bytes: type_id, 0x00, 0x05, then the five-byte payload — CRUMBS_VERSION low byte and high byte at offsets 3 and 4, then the module's major, minor and patch at offsets 5 to 7 — and crc8 at offset 8 over bytes 0 to 7.](figures/version-reply.svg)
 
 `crumbs_build_version_reply(reply, type_id, major, minor, patch)` produces
-exactly this frame. A controller that reads it can tell the device's type,
+exactly this frame, and `crumbs_version_decode(reply, *out)` parses it; a
+longer payload is an extension and is accepted. A controller that reads it can tell the device's type,
 its firmware version and which CRUMBS release it runs; a peripheral that
 implements it answers a bare read with it, since the requested opcode starts
 at `0x00`. For compatibility, treat the module version as semantic: a major

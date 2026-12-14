@@ -60,7 +60,7 @@ void crumbs_init(crumbs_context_t *ctx,
     ctx->on_message = NULL;
     ctx->on_request = NULL;
     ctx->user_data = NULL;
-    ctx->requested_opcode = 0u; /* Default: opcode 0 (device info by convention) */
+    ctx->requested_opcode = CRUMBS_CMD_GET_VERSION; /* A bare read returns the version reply */
     ctx->ack_counter = 0u;
     ctx->ack_opcode = 0u;
     ctx->ack_status = CRUMBS_ACK_NONE;
@@ -629,6 +629,23 @@ int crumbs_ack_decode(const crumbs_message_t *reply, crumbs_ack_t *out)
     return 0;
 }
 
+int crumbs_version_decode(const crumbs_message_t *reply, crumbs_version_info_t *out)
+{
+    if (!reply || !out)
+    {
+        return -1;
+    }
+    if (reply->opcode != CRUMBS_CMD_GET_VERSION || reply->data_len < CRUMBS_VERSION_PAYLOAD_LEN)
+    {
+        return CRUMBS_RX_REPLY_MISMATCH;
+    }
+    out->crumbs_version = (uint16_t)(reply->data[0] | ((uint16_t)reply->data[1] << 8));
+    out->major = reply->data[2];
+    out->minor = reply->data[3];
+    out->patch = reply->data[4];
+    return 0;
+}
+
 int crumbs_ack_classify(const crumbs_ack_t *before,
                         const crumbs_ack_t *after,
                         uint8_t opcode)
@@ -710,7 +727,7 @@ int crumbs_controller_read_ack(const crumbs_device_t *dev, crumbs_ack_t *out)
     return rc;
 }
 
-/* Read the opcode 0x00 version reply (docs/protocol.md) and compare its
+/* Read the GET_VERSION reply (docs/protocol.md) and compare its
    CRUMBS_VERSION with CRUMBS_ACK_MIN_VERSION. A reply under five bytes is
    not one crumbs_build_version_reply() builds and is refused. An older
    peripheral's echo of 0xFD can form a valid record whose counter never
@@ -724,7 +741,7 @@ static int ack_supported(const crumbs_device_t *dev)
     stage.type_id = CRUMBS_TYPE_ID_ANY;
     stage.opcode = CRUMBS_CMD_SET_REPLY;
     stage.data_len = 1u;
-    stage.data[0] = 0x00;
+    stage.data[0] = CRUMBS_CMD_GET_VERSION;
 
     int rc = -1;
     for (int attempt = 0; attempt < CRUMBS_ACK_READ_ATTEMPTS; attempt++)
@@ -737,15 +754,16 @@ static int ack_supported(const crumbs_device_t *dev)
         dev->delay_fn(CRUMBS_DEFAULT_QUERY_DELAY_US);
         crumbs_message_t reply;
         rc = crumbs_controller_read_expect(dev->ctx, dev->addr, CRUMBS_TYPE_ID_ANY,
-                                           0x00, &reply, dev->read_fn, dev->io);
+                                           CRUMBS_CMD_GET_VERSION, &reply, dev->read_fn, dev->io);
         if (rc == 0)
         {
-            if (reply.data_len < 5u)
+            crumbs_version_info_t v;
+            rc = crumbs_version_decode(&reply, &v);
+            if (rc != 0)
             {
-                return CRUMBS_RX_REPLY_MISMATCH;
+                return rc;
             }
-            uint16_t version = (uint16_t)(reply.data[0] | ((uint16_t)reply.data[1] << 8));
-            return version >= CRUMBS_ACK_MIN_VERSION ? 0 : CRUMBS_RX_REPLY_MISMATCH;
+            return v.crumbs_version >= CRUMBS_ACK_MIN_VERSION ? 0 : CRUMBS_RX_REPLY_MISMATCH;
         }
         CRUMBS_DBG("ack: version attempt %d failed (%d)\n", attempt + 1, rc);
     }

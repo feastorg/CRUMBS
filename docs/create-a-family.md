@@ -175,7 +175,8 @@ void loop(void) { /* sample temp[] at `rate` Hz; compare with alarm[] */ }
 ```
 
 One SET handler per opcode; one reply handler per GET opcode; a reply handler
-for `0x00` so scanners and version checks work. Each table holds
+for `0x00` (GET_VERSION, reserved: the family header does not declare it), so
+scanners and version checks work. Each table holds
 `CRUMBS_MAX_HANDLERS` entries (16 by default; set it as a build flag for both
 library and sketch). Handlers run inside the I²C interrupt on AVR: copy data
 out and return. Install handlers and the type after

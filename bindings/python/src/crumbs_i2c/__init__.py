@@ -41,6 +41,7 @@ from crumbs_i2c._controller import (
 )
 from crumbs_i2c._frame import (
     GET_ACK,
+    GET_VERSION,
     MAX_FRAME,
     MAX_PAYLOAD,
     MIN_FRAME,
@@ -65,6 +66,7 @@ __all__ = [
     "CONFIRMED_SENDS",
     "FIRST_ADDRESS",
     "GET_ACK",
+    "GET_VERSION",
     "LAST_ADDRESS",
     "MAX_FRAME",
     "MAX_PAYLOAD",

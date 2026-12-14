@@ -21,6 +21,8 @@ TYPE_ID_ANY = 0x00
 SET_REPLY = 0xFE
 #: The reserved query a peripheral's library answers with its acknowledgement.
 GET_ACK = 0xFD
+#: The reserved query a peripheral's firmware answers with its version reply.
+GET_VERSION = 0x00
 
 
 def _table() -> tuple[int, ...]:
