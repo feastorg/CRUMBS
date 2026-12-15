@@ -8,6 +8,7 @@ All notable changes to CRUMBS are documented in this file.
 
 ### Changed
 
+- Documentation: `protocol.md` names the library release of each protocol version, 0.16.0 for protocol 1.1 and 0.18.0 for protocol 1.2, in the opening paragraph and beside the reserved opcodes. (#157)
 - Documentation: `platform-setup.md` names the two Raspberry Pi buses in the docs and the BREAD Slices' bench records. Every Pi measurement in the docs is from the direct bus (no level shifter): it is described and drawn, with its pull-ups and its measured idle level, 3.8–3.9 V on 2026-12-07, and the 2026-10-07 figures in `protocol.md` and `platform-setup.md` name it. The shifted bus (a BSS138 level shifter to an x004 Loaf) links the Loaf's Controller wiring page for its wiring and BREAD's Slice Interface 1 for its bus levels. The Wiring advice for a Pi controller and the LHWIT family README now say that 5 V AVR peripherals on a Pi want a level shifter; the LHWIT README had said its bus runs at 3.3 V. (#155)
 
 ## [0.18.0] - 2026-12-14
@@ -22,7 +23,6 @@ All notable changes to CRUMBS are documented in this file.
 
 - **A family header that declares opcode `0x00` no longer compiles.** `CRUMBS_DEFINE_FAMILY` refuses it, with "every opcode must be 0x01-0xFF and not 0xFD or 0xFE" (the message for `0xFD`, `0xFE` and an opcode above `0xFF` changes to match); answer `0x00` from `on_request` or a reply handler instead, as the LHWIT family and the BREAD card firmware already do. `tests/compile_fail/opcode_get_version.c` checks it. (#153)
 - `protocol.md` makes the version reply a "must" where it was a "should", lists `0x00` with `0xFD` and `0xFE` as reserved, and the opcode map draws `0x00` as reserved by the protocol. Three examples did not give the version reply: `hello_peripheral` answered every read with its counter under opcode `0x00`, `simple_peripheral` answered every read with its fixed `0x42` frame, and `mock_peripheral` answered `0x00` with its GET_INFO string. All three now answer `0x00` with `crumbs_build_version_reply()`; `hello_peripheral` returns the counter under `0x80`, which `hello_controller` now requests. (#153)
-
 - The PlatformIO examples' `esp32dev` envs pin `platform = espressif32@8.0.0` (Arduino-ESP32 core 3). On core 3 the `Servo` library does not build (`ledcSetup` was removed), so the lhwit servo peripheral's `esp32dev` env uses `ESP32Servo`, and drives GPIO 18 and 19, since GPIO 9 and 10 belong to the ESP32 module's flash. The AVR envs keep `Servo` on D9 and D10. (#134)
 - Documentation: `protocol.md` draws the frame and a GET on the bus as figures built from TikZ sources in `docs/figures/src/` by `scripts/build_figures.sh`, in place of the ASCII art. CI's `figures` job checks that every source has a committed SVG and compiles. (#132)
 - Documentation: `create-a-family.md` shows a worked `therm` SET_ALARM frame, byte by byte. `scripts/generate_therm_frame.py` writes its TikZ source from a new `tests/golden_vectors/vectors.json` encode case that `gen_vectors.c` packs with the family's own payload codec, and CI's `figures` job fails if the source and the vectors disagree. (#139)

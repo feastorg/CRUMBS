@@ -1,14 +1,14 @@
 # Protocol
 
-**CRUMBS protocol 1.2.** The frame below has been the wire format since library
-0.7; SET_REPLY (opcode `0xFE`) was added in 0.10.0, receivers have rejected
-over-long buffers since 0.12.4, protocol 1.1 adds the SET acknowledgement
-(GET_ACK, opcode `0xFD`), and protocol 1.2 reserves opcode `0x00` for the
-version reply (GET_VERSION), which had been a convention. Nothing on the
-wire changes incompatibly without a new protocol major version; an addition
-that older peripherals and controllers can ignore is a minor version. This document is normative; the
-library version (`CRUMBS_VERSION`) is a separate number and moves
-independently.
+**CRUMBS protocol 1.2.** The frame below has been the wire format since
+library 0.7; SET_REPLY (opcode `0xFE`) was added in 0.10.0, receivers have
+rejected over-long buffers since 0.12.4, protocol 1.1 (library 0.16.0) adds
+the SET acknowledgement (GET_ACK, opcode `0xFD`), and protocol 1.2 (library
+0.18.0) reserves opcode `0x00` for the version reply (GET_VERSION), which had
+been a convention. Nothing on the wire changes incompatibly without a new
+protocol major version; an addition that older peripherals and controllers can
+ignore is a minor version. This document is normative; the library version
+(`CRUMBS_VERSION`) is a separate number and moves independently.
 
 CRUMBS is a message layer over plain I²C. The I²C address selects the device;
 everything inside the transaction is one CRUMBS frame.
@@ -329,13 +329,13 @@ told apart by address. Each type owns an independent opcode space.
 
 ![The opcode space of one type, not to scale: 0x00 GET_VERSION, reserved by the protocol; 0x01–0x7F SET commands; 0x80–0xFC GET queries; 0xFD GET_ACK and 0xFE SET_REPLY, reserved by the library; 0xFF a GET query. 0x01 to 0xFC and 0xFF are free per type, and the names are the convention.](figures/opcode-map.svg)
 
-Three opcodes are reserved: `0x00` (GET_VERSION, the
-[version reply](#opcode-0x00-version-information), since protocol 1.2),
-`0xFD` (GET_ACK, the SET acknowledgement, since protocol 1.1) and `0xFE`
-(SET_REPLY). The library answers `0xFD` and `0xFE` itself; the firmware
-answers `0x00`, since the module version is its own, in the format below. A
-family header that declares any of the three does not compile
-(`CRUMBS_DEFINE_FAMILY`). Every other opcode is free per type. By
+Three opcodes are reserved: `0x00` (GET_VERSION, the [version
+reply](#opcode-0x00-version-information), since protocol 1.2 and library
+0.18.0), `0xFD` (GET_ACK, the SET acknowledgement, since protocol 1.1 and
+library 0.16.0) and `0xFE` (SET_REPLY). The library answers `0xFD` and `0xFE`
+itself; the firmware answers `0x00`, since the module version is its own, in
+the format below. A family header that declares any of the three does not
+compile (`CRUMBS_DEFINE_FAMILY`). Every other opcode is free per type. By
 convention SET commands sit low and GET queries from `0x80` up, so a reply's
 opcode says what it is.
 
