@@ -1,6 +1,6 @@
 /**
  * @file advanced_controller.ino
- * @brief CRUMBS Controller example sketch to send messages to a CRUMBS Slice.
+ * @brief CRUMBS Controller example sketch to send messages to a CRUMBS peripheral.
  */
 
 #include <crumbs.h>
@@ -50,7 +50,7 @@ void setup()
     Serial.println(F("   scan strict"));
 }
 
-// Main loop that listens for serial input, parses commands, and sends crumbs_message_ts to the specified Slice.
+// Main loop that listens for serial input, parses commands, and sends crumbs_message_ts to the specified peripheral.
 void loop()
 {
     heartbeat_tick();

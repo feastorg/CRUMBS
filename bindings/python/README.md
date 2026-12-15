@@ -25,9 +25,8 @@ with LinuxBus("/dev/i2c-1") as bus:
     print(crumbs.scan())
 ```
 
-The payload is opaque here: a device family's encoders and parsers, such as
-[bread-crumbs-contracts](https://pypi.org/project/bread-crumbs-contracts/),
-build and read `data`.
+The payload is opaque here: a device family's encoders and parsers build and
+read `data`.
 
 ## What it does
 
