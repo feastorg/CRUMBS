@@ -8,7 +8,7 @@ All notable changes to CRUMBS are documented in this file.
 
 ### Changed
 
-- Documentation: `platform-setup.md` describes and draws the two Raspberry Pi buses the docs' measurements come from, the direct bus (no level shifter), with its wiring, pull-ups and idle level (3.8–3.9 V on 2026-12-07), and the shifted bus (a BSS138 level shifter to an x004 Loaf), whose wiring drawing and pull-ups come from the Loaf's Controller wiring page and whose bus levels come from BREAD's Slice Interface 1. The 2026-10-07 figures in `protocol.md` and `platform-setup.md` now name the direct bus. The Wiring advice for a Pi controller says that a 5 V AVR peripheral on the Pi's pins pulls the bus up through `Wire`'s internal pull-ups, and that a level shifter goes between them.
+- Documentation: `platform-setup.md` names the two Raspberry Pi buses in the docs and the BREAD Slices' bench records. Every Pi measurement in the docs is from the direct bus (no level shifter), now described and drawn with its wiring, pull-ups and measured idle level, 3.8–3.9 V on 2026-12-07; the 2026-10-07 figures in `protocol.md` and `platform-setup.md` name it. The shifted bus (a BSS138 level shifter to an x004 Loaf) links the Loaf's Controller wiring page for its wiring and BREAD's Slice Interface 1 for its bus levels. The Wiring advice for a Pi controller and the LHWIT family README now say that 5 V AVR peripherals on a Pi want a level shifter, instead of that the bus runs at 3.3 V. (#155)
 
 ## [0.18.0] - 2026-12-14
 

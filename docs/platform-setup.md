@@ -172,31 +172,35 @@ GPIO 21 / 22; Raspberry Pi GPIO 2 / 3 (header pins 3 / 5).
   The AVR `Wire` core turns on the chip's internal pull-ups, but those are
   tens of kΩ and only adequate for two boards on a few centimetres of wire.
 - A Raspberry Pi controller: the Pi already pulls both lines to 3.3 V through
-  its onboard 1.8 kΩ resistors; add none of your own, and never pull the bus
-  to 5 V. A 5 V AVR peripheral wired straight to the Pi's pins pulls it up
-  anyway: `Wire` turns on the AVR's internal pull-ups to its own 5 V. On the
-  [direct bus](#the-direct-bus) SDA and SCL idled at 3.8–3.9 V, above the
-  Pi's 3.3 V supply. Between a 3.3 V controller and 5 V peripherals, put a
-  level shifter, as on the [shifted bus](#the-shifted-bus).
+  its onboard 1.8 kΩ resistors; add none of your own on its side, and never
+  pull its pins to 5 V. With 5 V AVR peripherals wired straight to the Pi's
+  pins (`Wire` turns on their internal pull-ups, to 5 V), the
+  [direct bus](#the-direct-bus) idled at 3.8–3.9 V, above the Pi's 3.3 V
+  supply; what pulls it that high was not established. Between a 3.3 V
+  controller and 5 V peripherals, put a level shifter, as on the
+  [shifted bus](#the-shifted-bus): its 5 V side may carry pull-ups to 5 V.
 - Every device on one bus must sit at a distinct address. The examples use
   `0x10`; the LHWIT family uses `0x10`–`0x40` in steps of `0x10`; the address
   avoid-list is in [protocol.md](protocol.md#ic-address).
 
 ## Measured buses
 
-The Raspberry Pi measurements in these docs come from two buses. Each runs a
-Raspberry Pi 4 controller (`i2c-bcm2835`) at 50 kHz with the core clock
-pinned (`core_freq_min=500`, [The I²C bus](#the-ic-bus)).
+Two Raspberry Pi buses appear in these docs and in the BREAD Slices' bench
+records. Each runs a Raspberry Pi 4 controller at 50 kHz with the core clock
+pinned (`core_freq_min=500`, [The I²C bus](#the-ic-bus)). Every Pi
+measurement in these docs is from the direct bus; the shifted bus is the one
+the Slice_RLHT and Slice_DCMT bench records from October to December 2026
+were taken on.
 
 ### The direct bus
 
 ```mermaid
 flowchart TB
     PI["Raspberry Pi 4<br/>controller, its<br/>1.8 kΩ pull-ups<br/>to 3.3 V"]
-    BUS["SDA, SCL, GND<br/>on the Pi's pins<br/>no level shifter<br/>idle: 3.8–3.9 V"]
+    BUS["SDA, SCL, GND<br/>on the Pi's pins,<br/>no level shifter;<br/>measured idle<br/>3.8–3.9 V<br/>(2026-12-07)"]
     NANO["3 ATmega328P<br/>Nanos at 5 V,<br/>internal pull-ups<br/>to 5 V"]
-    EZO["2 Atlas EZO<br/>circuits on<br/>isolated carriers"]
-    BME["BME280 breakout<br/>powered from<br/>the Pi's 5 V"]
+    EZO["2 Atlas EZO<br/>circuits on<br/>isolated carriers,<br/>pull-ups unknown"]
+    BME["BME280 breakout<br/>powered from<br/>the Pi's 5 V,<br/>pull-ups unknown"]
     PI --- BUS
     BUS --- NANO
     BUS --- EZO
@@ -206,7 +210,8 @@ flowchart TB
 *Every device on the Pi's own SDA and SCL, at whatever level the pull-ups
 settle.*
 
-- No level shifter. Three ATmega328P peripherals (Arduino Nano), two Atlas
+- The Pi runs `i2c-bcm2835`. No level shifter. Three ATmega328P peripherals
+  (Arduino Nano), two Atlas
   Scientific EZO circuits on electrically isolated carriers, and a BME280
   breakout powered from the Pi's 5 V all connect straight to the Pi's SDA and
   SCL (header pins 3 and 5).
@@ -219,22 +224,19 @@ settle.*
   high was not established.
 - The 2026-10-07 clock-rate sweep and interrupt-masking test
   ([protocol.md](protocol.md#when-the-reply-is-built),
-  [The I²C bus](#the-ic-bus)) were measured on this bus.
+  [The I²C bus](#the-ic-bus)) were measured on this bus, with two ATmega328P
+  peripherals under test. Which other devices were on the bus that day is
+  not recorded.
 
 ### The shifted bus
 
-The Pi joins an x004 Loaf backplane of BREAD Slices (Slice_RLHT, Slice_DCMT:
-ATmega328P, each making its own 5 V) through a four-channel BSS138 level
-shifter, so the bus runs at 5 V. The wiring, pin by pin, and the shifter
+The Pi joins an x004 Loaf backplane of BREAD Slices through a four-channel
+BSS138 level shifter, so by design the bus's Slice side is at 5 V; its idle
+level was not measured. The wiring, pin by pin, its drawing and the shifter
 board's pull-ups are on the Loaf's
-[Controller wiring](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring.md)
-page, which this drawing comes from; the bus levels and the Slices' pull-ups
-are in BREAD's
+[Controller wiring](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md)
+page; the bus levels and the Slices' pull-ups are in BREAD's
 [Slice Interface 1](https://github.com/feastorg/bread-infra/blob/main/spec/slice/slice-interface-1.md#logic-levels-and-pull-ups).
-
-![A Raspberry Pi 4's 40-pin header wired to a 4-channel BSS138 level-shifter board, and the board to the x004 Loaf's chain header J2: SCL and SDA through channels 1 and 2, the Pi's 5 V to the shifter's HV side and its 3.3 V to the LV side.](https://raw.githubusercontent.com/feastorg/Loaf_x004/main/docs/controller-wiring/pi-shifted.svg)
-
-- Idle level: not measured.
 
 ## Troubleshooting
 
