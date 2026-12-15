@@ -225,8 +225,8 @@ which must resolve before the PR merges.*
 6. File or link the pin bumps in the consumers' trackers. A PlatformIO caret
    on a 0.x version stops below the next minor (`^0.15.0` matches
    `>=0.15.0 <0.16.0`), so a minor release reaches no consumer on its own:
-   the examples here bump theirs in step 1, and every other consumer
-   (bread-crumbs-contracts, the Slice firmware) bumps its pin explicitly.
+   the examples here bump theirs in step 1, and every other consumer bumps
+   its pin explicitly.
 
 CRUMBS is not in the Arduino Library Manager; Arduino users install from the
 release archive.

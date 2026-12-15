@@ -17,7 +17,7 @@
 #include "test_common.h"
 
 /*
- * Captured from a live Slice_RLHT at 0x0A via `i2ctransfer -y 1 r31@0x0a`:
+ * Captured from a live ATmega328P peripheral at 0x0A via `i2ctransfer -y 1 r31@0x0a`:
  * a 9-byte version reply (type=0x01 opcode=0x00 data_len=5, CRC 0xE3)
  * followed by 22 bytes of 0xFF bus padding.
  */

@@ -6,8 +6,8 @@
 #include "crumbs.h"
 #include "crumbs_linux.h"
 
-// Default address of slice peripheral
-#define DEFAULT_SLICE_ADDR 0x10
+// Default address of peripheral
+#define DEFAULT_PERIPHERAL_ADDR 0x10
 
 static void usage(const char *prog)
 {
@@ -15,7 +15,7 @@ static void usage(const char *prog)
            "  %s [i2c-device] [peripheral-addr]   send a test message "
            "(default /dev/i2c-1 0x%02X)\n"
            "  %s scan [strict]                    scan /dev/i2c-1 for CRUMBS devices\n",
-           prog, DEFAULT_SLICE_ADDR, prog);
+           prog, DEFAULT_PERIPHERAL_ADDR, prog);
 }
 
 int main(int argc, char **argv)
@@ -37,7 +37,7 @@ int main(int argc, char **argv)
     // Example: ./crumbs_simple_linux_controller /dev/i2c-1 0x10
     //----------------------------------------------------------------------
     const char *device_path = "/dev/i2c-1";
-    uint8_t slice_addr = DEFAULT_SLICE_ADDR;
+    uint8_t peripheral_addr = DEFAULT_PERIPHERAL_ADDR;
     int scan_mode = (argc >= 2 && strcmp(argv[1], "scan") == 0);
 
     if (!scan_mode)
@@ -50,7 +50,7 @@ int main(int argc, char **argv)
         {
             unsigned long val = strtoul(argv[2], NULL, 0);
             if (val <= 0x7F)
-                slice_addr = (uint8_t)val;
+                peripheral_addr = (uint8_t)val;
         }
     }
 
@@ -94,7 +94,7 @@ int main(int argc, char **argv)
     }
 
     //----------------------------------------------------------------------
-    // Build a message to send to the Arduino slice
+    // Build a message to send to the Arduino peripheral
     //----------------------------------------------------------------------
     crumbs_message_t msg;
     memset(&msg, 0, sizeof(msg));
@@ -108,13 +108,13 @@ int main(int argc, char **argv)
     memcpy(msg.data, values, sizeof(values));
 
     //----------------------------------------------------------------------
-    // Send message to slice
+    // Send message to peripheral
     //----------------------------------------------------------------------
-    printf("Sending message to slice (0x%02X) via %s...\n", slice_addr, device_path);
+    printf("Sending message to peripheral (0x%02X) via %s...\n", peripheral_addr, device_path);
 
     rc = crumbs_controller_send(
         &ctx,
-        slice_addr,
+        peripheral_addr,
         &msg,
         crumbs_linux_i2c_write, // Linux HAL write adapter
         &lw                     // Linux I2C context
@@ -130,12 +130,12 @@ int main(int argc, char **argv)
     printf("Message sent (%u payload bytes).\n", msg.data_len);
 
     //----------------------------------------------------------------------
-    // Request a reply (Arduino slice will respond in onRequest handler)
+    // Request a reply (Arduino peripheral will respond in onRequest handler)
     //----------------------------------------------------------------------
-    printf("Requesting reply from slice...\n");
+    printf("Requesting reply from peripheral...\n");
 
     crumbs_message_t reply;
-    rc = crumbs_linux_read_message(&lw, slice_addr, &ctx, &reply);
+    rc = crumbs_linux_read_message(&lw, peripheral_addr, &ctx, &reply);
 
     if (rc != 0)
     {

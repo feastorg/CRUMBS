@@ -161,7 +161,7 @@ Building REST/MQTT/WebSocket services is **application territory**, not library 
 
 "One family per bus" stays. A controller is compiled for one family and understands only that family's vocabulary; that gives compile-time checked command usage with no runtime negotiation or dynamic dispatch. Multi-family systems use multiple I²C buses or a gateway.
 
-**Why not lift it:** the only real blocker is that `type_id` is a per-family namespace (the lhwit LED and the BREAD RLHT module are both `0x01`), but resolving that moves dispatch from compile time to runtime, costs the controller every family's headers and parsers in flash, and makes the identity read a required discovery round trip. That trades away the design's main safety claim for flexibility nobody has needed yet.
+**Why not lift it:** the only real blocker is that `type_id` is a per-family namespace (the lhwit LED is `0x01`, and so can another family's first module be), but resolving that moves dispatch from compile time to runtime, costs the controller every family's headers and parsers in flash, and makes the identity read a required discovery round trip. That trades away the design's main safety claim for flexibility nobody has needed yet.
 
 **Extension path, if it is ever needed:** append a family identifier to the opcode `0x00` identity reply. It rides in a reply that already exists, and existing parsers read fixed low offsets past a minimum length, so trailing bytes are backward compatible. Spending a payload byte on family in every frame was considered and rejected. Full analysis: [#38](https://github.com/feastorg/CRUMBS/issues/38).
 
