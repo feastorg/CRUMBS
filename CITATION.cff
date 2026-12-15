@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use CRUMBS, please cite it as below."
+title: "CRUMBS: Communications Router and Unified Message Broker System"
+type: software
+authors:
+  - given-names: Cameron K.
+    family-names: Brooks
+version: 0.18.0
+date-released: 2026-12-14
+doi: 10.5281/zenodo.25214252
+repository-code: "https://github.com/feastorg/CRUMBS"
+license: MPL-2.0
+abstract: >-
+  A small C library for framed, CRC-checked messages between one I²C
+  controller and any number of peripherals, with HALs for Arduino and
+  Linux and a Python package for the controller.
+keywords:
+  - i2c
+  - embedded
+  - protocol
+  - arduino
+  - raspberry-pi

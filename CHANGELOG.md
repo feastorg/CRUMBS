@@ -6,6 +6,10 @@ All notable changes to CRUMBS are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `CITATION.cff`, with the Zenodo concept DOI `10.5281/zenodo.25214252`, which resolves to the latest archived release, and a DOI badge in the README. `release.yml` checks its version against the tag. (#158)
+
 ### Changed
 
 - `mixed_bus_lab_validation` expects the direct bus's CRUMBS devices at `0x13`, `0x14` and `0x15`, the Slice_RLHT and two Slice_DCMT as their build flags set them; it expected `0x0A` for the RLHT, which now answers at `0x13`. (#156)

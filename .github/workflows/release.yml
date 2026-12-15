@@ -43,6 +43,7 @@ jobs:
           check pyproject.toml "$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)"
           check CMakeLists.txt "$(awk '/^project\(CRUMBS/{p=1} p && $1=="VERSION"{print $2; exit}' CMakeLists.txt)"
           check src/crumbs_version.h "$(sed -n 's/^#define CRUMBS_VERSION_STRING "\(.*\)".*/\1/p' src/crumbs_version.h)"
+          check CITATION.cff "$(sed -n 's/^version: //p' CITATION.cff)"
           exit "${status}"
 
       - name: Install linux-wire from release
