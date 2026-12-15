@@ -8,6 +8,7 @@ All notable changes to CRUMBS are documented in this file.
 
 ### Added
 
+- `bench/`: a harness that measures CRUMBS on a real bus (scan reliability, query and read failures by stage, the CRC counter, and confirmed SETs swept over payload length with exact 95 % intervals), from a Linux controller or, in `bench/nano_controller/`, an Arduino. Runs are recorded under `bench/records/`. It is not part of the PlatformIO or Python packages.
 - `CITATION.cff`, with the Zenodo concept DOI `10.5281/zenodo.25214252`, which resolves to the latest archived release, and a DOI badge in the README. `release.yml` checks its version against the tag. (#158)
 
 ### Changed
