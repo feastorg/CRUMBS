@@ -190,7 +190,8 @@ waits for a reviewer before it uploads to PyPI, and the PlatformIO publish,
 which must resolve before the PR merges.*
 
 1. On a branch, bump the version in `CMakeLists.txt`, `library.json`,
-   `library.properties`, `src/crumbs_version.h`, `pyproject.toml` (then run
+   `library.properties`, `src/crumbs_version.h`, `CITATION.cff` (and its
+   `date-released`), `pyproject.toml` (then run
    `uv lock`, which records it, and regenerate
    `tests/golden_vectors/vectors.json`, which records it too), the examples'
    `lib_deps` and

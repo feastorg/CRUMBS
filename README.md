@@ -4,6 +4,7 @@
 [![PlatformIO Registry](https://badges.registry.platformio.org/packages/cameronbrooks11/library/CRUMBS.svg)](https://registry.platformio.org/libraries/cameronbrooks11/CRUMBS)
 [![PyPI](https://img.shields.io/pypi/v/crumbs-i2c)](https://pypi.org/project/crumbs-i2c/)
 [![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-blue.svg)](./LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25214252.svg)](https://doi.org/10.5281/zenodo.25214252)
 
 CRUMBS (Communications Router and Unified Message Broker System) is a small C
 library for framed, CRC-checked messages between one I²C controller and any
