@@ -164,7 +164,8 @@ a read; do not run it on a bus with an EEPROM at an unknown address
 
 ## Wiring
 
-SDA to SDA, SCL to SCL, and a common ground; one pair of pull-ups per bus.
+SDA to SDA, SCL to SCL, and a common ground; one pair of pull-ups per bus,
+or per side of a level shifter.
 Default `Wire` pins: Uno and Nano A4 (SDA) / A5 (SCL); Mega 20 / 21; ESP32
 GPIO 21 / 22; Raspberry Pi GPIO 2 / 3 (header pins 3 / 5).
 
@@ -172,8 +173,8 @@ GPIO 21 / 22; Raspberry Pi GPIO 2 / 3 (header pins 3 / 5).
   The AVR `Wire` core turns on the chip's internal pull-ups, but those are
   tens of kΩ and only adequate for two boards on a few centimetres of wire.
 - A Raspberry Pi controller: the Pi already pulls both lines to 3.3 V through
-  its onboard 1.8 kΩ resistors; add none of your own on its side, and never
-  pull its pins to 5 V. With 5 V AVR peripherals wired straight to the Pi's
+  its onboard 1.8 kΩ resistors, which is enough for a 3.3 V bus; never pull
+  its pins to 5 V. With 5 V AVR peripherals wired straight to the Pi's
   pins (`Wire` turns on their internal pull-ups, to 5 V), the
   [direct bus](#the-direct-bus) idled at 3.8–3.9 V, above the Pi's 3.3 V
   supply; what pulls it that high was not established. Between a 3.3 V
@@ -188,9 +189,9 @@ GPIO 21 / 22; Raspberry Pi GPIO 2 / 3 (header pins 3 / 5).
 Two Raspberry Pi buses appear in these docs and in the BREAD Slices' bench
 records. Each runs a Raspberry Pi 4 controller at 50 kHz with the core clock
 pinned (`core_freq_min=500`, [The I²C bus](#the-ic-bus)). Every Pi
-measurement in these docs is from the direct bus; the shifted bus is the one
-the Slice_RLHT and Slice_DCMT bench records from October to December 2026
-were taken on.
+measurement in these docs is from the direct bus. The Slice_RLHT and
+Slice_DCMT bench records from October and November 2026 were taken on the
+shifted bus, and their December records on the direct bus.
 
 ### The direct bus
 
@@ -210,8 +211,8 @@ flowchart TB
 *Every device on the Pi's own SDA and SCL, at whatever level the pull-ups
 settle.*
 
-- The Pi runs `i2c-bcm2835`. No level shifter. Three ATmega328P peripherals
-  (Arduino Nano), two Atlas
+- The Pi runs `i2c-bcm2835`. No level shifter. Three BREAD Slices on
+  ATmega328P Nanos (a Slice_RLHT and two Slice_DCMT), two Atlas
   Scientific EZO circuits on electrically isolated carriers, and a BME280
   breakout powered from the Pi's 5 V all connect straight to the Pi's SDA and
   SCL (header pins 3 and 5).
@@ -227,11 +228,13 @@ settle.*
   [The I²C bus](#the-ic-bus)) were measured on this bus, with two ATmega328P
   peripherals under test. Which other devices were on the bus that day is
   not recorded.
+- [mixed_bus_lab_validation](../examples/core_usage/linux/mixed_bus_lab_validation/README.md)
+  is the pass/fail check for this bus.
 
 ### The shifted bus
 
-The Pi joins an x004 Loaf backplane of BREAD Slices through a four-channel
-BSS138 level shifter, so by design the bus's Slice side is at 5 V; its idle
+The Pi joins an x004 Loaf backplane of BREAD Slices (an R2 board, silkscreen
+`LOAF_x04 R2 2024`) through a four-channel BSS138 level shifter, so by design the bus's Slice side is at 5 V; its idle
 level was not measured. The wiring, pin by pin, its drawing and the shifter
 board's pull-ups are on the Loaf's
 [Controller wiring](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md)

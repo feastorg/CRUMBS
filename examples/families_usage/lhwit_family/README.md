@@ -28,6 +28,7 @@ Nano's 5 V pin cannot source them.
 ```mermaid
 flowchart TB
     PI["Raspberry Pi or<br/>Linux host: the<br/>controller"]
+    LS["level shifter<br/>for a 3.3 V<br/>controller<br/>(see Wiring)"]
     BUS["I²C bus:<br/>SDA, SCL and a<br/>common ground"]
     LED["LED array<br/>address 0x20<br/>type_id 0x01"]
     SRV["Servo<br/>address 0x30<br/>type_id 0x02"]
@@ -36,7 +37,8 @@ flowchart TB
     MOT["2 servos<br/>on D9, D10"]
     PSU["separate 5 V<br/>supply"]
 
-    PI --- BUS
+    PI --- LS
+    LS --- BUS
     BUS --- LED
     BUS --- SRV
     BUS --- CAL
