@@ -19,15 +19,17 @@ All four report module version 1.0.0 to opcode `0x00`. Addresses are
 ## Bus
 
 Every Nano joins the same I²C bus: A4 (SDA), A5 (SCL), common ground. The
-controller is a Raspberry Pi or any Linux host with `i2c-dev`; the Pi's
-onboard pull-ups are enough, and the bus runs at 3.3 V — do not add pull-ups
-to 5 V. Servos need their own 5 V supply sharing ground with the Nano; the
+controller is a Raspberry Pi or any Linux host with `i2c-dev`. A 3.3 V
+controller and these 5 V Nanos need what
+[Wiring](../../../docs/platform-setup.md#wiring) says about pull-ups and a
+level shifter. Servos need their own 5 V supply sharing ground with the Nano; the
 Nano's 5 V pin cannot source them.
 
 ```mermaid
 flowchart TB
-    PI["Raspberry Pi or<br/>Linux host: the<br/>controller, with<br/>its pull-ups"]
-    BUS["I²C bus at 3.3 V:<br/>SDA, SCL and a<br/>common ground"]
+    PI["Raspberry Pi or<br/>Linux host: the<br/>controller"]
+    LS["level shifter<br/>for a 3.3 V<br/>controller<br/>(see Wiring)"]
+    BUS["I²C bus:<br/>SDA, SCL and a<br/>common ground"]
     LED["LED array<br/>address 0x20<br/>type_id 0x01"]
     SRV["Servo<br/>address 0x30<br/>type_id 0x02"]
     CAL["Calculator<br/>address 0x10<br/>type_id 0x03"]
@@ -35,7 +37,8 @@ flowchart TB
     MOT["2 servos<br/>on D9, D10"]
     PSU["separate 5 V<br/>supply"]
 
-    PI --- BUS
+    PI -.- LS
+    LS -.- BUS
     BUS --- LED
     BUS --- SRV
     BUS --- CAL
