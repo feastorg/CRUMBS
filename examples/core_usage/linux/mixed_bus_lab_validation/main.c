@@ -14,7 +14,7 @@
 #define EZO_WAIT_MS 1000u
 #define EZO_FRAME_LEN 31u
 
-static const uint8_t kCrumbsCandidates[] = {0x0A, 0x14, 0x15};
+static const uint8_t kCrumbsCandidates[] = {0x13, 0x14, 0x15};
 static const uint8_t kBoschCandidates[] = {0x76, 0x77};
 
 static void print_hex_bytes(const uint8_t *data, size_t len)
@@ -280,7 +280,7 @@ int main(int argc, char **argv)
 
     printf("CRUMBS mixed-bus lab validation\n");
     printf("Bus: %s\n", device_path);
-    printf("Expected CRUMBS addrs: 0x0A, 0x14, 0x15\n");
+    printf("Expected CRUMBS addrs: 0x13, 0x14, 0x15\n");
     printf("Expected EZO addrs: pH=0x63, DO=0x61\n");
     printf("Optional Bosch addrs: 0x76 or 0x77\n\n");
 
