@@ -199,7 +199,7 @@ shifted bus, and their December records on the direct bus.
 flowchart TB
     PI["Raspberry Pi 4<br/>controller, its<br/>1.8 kΩ pull-ups<br/>to 3.3 V"]
     BUS["SDA, SCL, GND<br/>on the Pi's pins,<br/>no level shifter;<br/>measured idle<br/>3.8–3.9 V<br/>(2026-12-07)"]
-    NANO["3 ATmega328P<br/>Nanos at 5 V,<br/>internal pull-ups<br/>to 5 V"]
+    NANO["3 BREAD Slices<br/>(ATmega328P<br/>Nanos) at 5 V,<br/>internal pull-ups<br/>to 5 V"]
     EZO["2 Atlas EZO<br/>circuits on<br/>isolated carriers,<br/>pull-ups unknown"]
     BME["BME280 breakout<br/>powered from<br/>the Pi's 5 V,<br/>pull-ups unknown"]
     PI --- BUS
@@ -229,12 +229,13 @@ settle.*
   peripherals under test. Which other devices were on the bus that day is
   not recorded.
 - [mixed_bus_lab_validation](../examples/core_usage/linux/mixed_bus_lab_validation/README.md)
-  is the pass/fail check for this bus.
+  was written for this bus; its expected CRUMBS addresses date from March
+  2026 and may not match the Slices on it now.
 
 ### The shifted bus
 
-The Pi joins an x004 Loaf backplane of BREAD Slices (an R2 board, silkscreen
-`LOAF_x04 R2 2024`) through a four-channel BSS138 level shifter, so by design the bus's Slice side is at 5 V; its idle
+The Pi joins an x004 Loaf backplane of BREAD Slices through a four-channel
+BSS138 level shifter, so by design the bus's Slice side is at 5 V; its idle
 level was not measured. The wiring, pin by pin, its drawing and the shifter
 board's pull-ups are on the Loaf's
 [Controller wiring](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md)

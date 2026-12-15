@@ -37,8 +37,8 @@ flowchart TB
     MOT["2 servos<br/>on D9, D10"]
     PSU["separate 5 V<br/>supply"]
 
-    PI --- LS
-    LS --- BUS
+    PI -.- LS
+    LS -.- BUS
     BUS --- LED
     BUS --- SRV
     BUS --- CAL
