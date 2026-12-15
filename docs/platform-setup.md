@@ -191,7 +191,9 @@ records. Each runs a Raspberry Pi 4 controller at 50 kHz with the core clock
 pinned (`core_freq_min=500`, [The I²C bus](#the-ic-bus)). Every Pi
 measurement in these docs is from the direct bus. The Slice_RLHT and
 Slice_DCMT bench records from October and November 2026 were taken on the
-shifted bus, and their December records on the direct bus.
+shifted bus, and their December records on the direct bus. The harness that
+measures a bus like these, and its records, are in
+[`bench/`](../bench/README.md).
 
 ### The direct bus
 
