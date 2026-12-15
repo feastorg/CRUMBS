@@ -13,10 +13,10 @@
  *                                 device, with failures classified by stage
  *                                 (write vs read), round-trip timing, and
  *                                 reply-opcode mismatch counted separately.
- *                                 The write/read split matters: the only bus
- *                                 error data that exists (Slice_DCMT#5) is a
- *                                 write-stage NAK residual at 100 kHz, and a
- *                                 lumped failure count would hide it.
+ *                                 The write/read split matters: a write NACK
+ *                                 at 100 kHz and a corrupted reply fail at
+ *                                 different stages, and a lumped failure
+ *                                 count would hide which.
  *   Phase 3  CRC counter        — crumbs_get_crc_error_count() read out against
  *                                 total frames decoded. This API exists
  *                                 precisely for this number and has never been

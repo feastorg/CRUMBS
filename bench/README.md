@@ -25,10 +25,10 @@ measures how often the scan misses one.
 **Phase 2: query and read cycles.** `SET_REPLY` then a read, `CYCLES` times
 per device (default 10,000), with write failures, read failures and replies
 carrying another opcode counted apart, and the round-trip time. The stages
-are kept apart because they fail differently: feastorg/Slice_DCMT#5 saw
-write NACKs at 100 kHz that went away at 50 kHz, and feastorg/Slice_DCMT#145
-saw replies corrupted on the Raspberry Pi 4's hardware controller and not on
-`i2c-gpio`.
+are kept apart because they fail at different points: a write NACK before
+the target has the frame, a corrupted reply on the read, where a target
+that stretches the clock meets a controller that may not honour it
+([When the reply is built](../docs/protocol.md#when-the-reply-is-built)).
 
 **Phase 3: the CRC counter.** `crumbs_get_crc_error_count()` over phase 2's
 frames. Phase 1 probes addresses that may not be CRUMBS devices, so the
@@ -46,9 +46,9 @@ Clopper–Pearson 95 % interval.
 - **Pick an opcode the targets do not handle**, so nothing actuates. A
   peripheral with no handler for it and no `on_message` answers rejected;
   one whose `on_message` takes every frame answers applied, so check that it
-  does nothing with the opcode. The BREAD Slices refuse an unknown opcode
-  themselves, so on Slices the counts land under refused. `0x70` is no
-  opcode in the LHWIT examples or either BREAD family. The reserved opcodes
+  does nothing with the opcode. Firmware that refuses an unknown opcode
+  itself puts the counts under refused. `0x70` is no opcode in the LHWIT
+  examples. The reserved opcodes
   `0x00`, `0xFD` and `0xFE` are refused as `--set-opcode`.
 - **Run it with actuators idle.** A peripheral with a command watchdog sees
   every frame as a live controller, unless its watchdog counts only
@@ -92,7 +92,7 @@ export BUS=1 BUS_KHZ=50 PULLUP_OHMS=10000 PULLUP_WHERE="level shifter, both side
        CABLE_CM=25 CABLE_TYPE="4-conductor 24 AWG stranded, untwisted" \
        LEVEL_SHIFT="BSS138, 3.3 V to 5 V" \
        PERIPHERAL_FW="LHWIT examples, CRUMBS 0.18.0" \
-       LINUX_WIRE_DIR=path/to/linux-wire CONTRACTS_DIR=path/to/bread-crumbs-contracts
+       LINUX_WIRE_DIR=path/to/linux-wire
 
 ./run-composition.sh M1 "LHWIT Nanos 0x10 0x20 0x30 0x40"
 # ... add an Atlas EZO-pH ...
