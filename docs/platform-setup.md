@@ -229,8 +229,7 @@ settle.*
   peripherals under test. Which other devices were on the bus that day is
   not recorded.
 - [mixed_bus_lab_validation](../examples/core_usage/linux/mixed_bus_lab_validation/README.md)
-  was written for this bus; its expected CRUMBS addresses date from March
-  2026 and may not match the Slices on it now.
+  is the pass/fail check for this bus.
 
 ### The shifted bus
 

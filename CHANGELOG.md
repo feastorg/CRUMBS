@@ -8,6 +8,7 @@ All notable changes to CRUMBS are documented in this file.
 
 ### Changed
 
+- `mixed_bus_lab_validation` expects the direct bus's CRUMBS devices at `0x13`, `0x14` and `0x15`, the Slice_RLHT and two Slice_DCMT as their build flags set them; it expected `0x0A` for the RLHT, which now answers at `0x13`. (#156)
 - Documentation: `platform-setup.md` names the two Raspberry Pi buses in the docs and the BREAD Slices' bench records. Every Pi measurement in the docs is from the direct bus (no level shifter): it is described and drawn, with its pull-ups and its measured idle level, 3.8–3.9 V on 2026-12-07, and the 2026-10-07 figures in `protocol.md` and `platform-setup.md` name it. The shifted bus (a BSS138 level shifter to an x004 Loaf) links the Loaf's Controller wiring page for its wiring and BREAD's Slice Interface 1 for its bus levels. The Wiring advice for a Pi controller and the LHWIT family README now say that 5 V AVR peripherals on a Pi want a level shifter; the LHWIT README had said its bus runs at 3.3 V. (#155)
 
 ## [0.18.0] - 2026-12-14
