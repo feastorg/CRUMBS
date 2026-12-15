@@ -51,8 +51,8 @@ environment:
 
 example:
   BUS_KHZ=100 PULLUP_OHMS=4700 CABLE_CM=25 CABLE_TYPE="ribbon" \\
-  PERIPHERAL_FW="RLHT 0.4.1, DCMT 0.3.2" \\
-    $0 M4-100k-25cm "3 slices + EZO-pH 0x63 + BME280 0x76"
+  PERIPHERAL_FW="LHWIT examples, CRUMBS 0.18.0" \\
+    $0 M4-100k-25cm "LHWIT Nanos + EZO-pH 0x63 + BME280 0x76"
 USAGE
     exit 2
 fi

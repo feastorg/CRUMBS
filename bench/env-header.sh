@@ -20,7 +20,6 @@ BUS="${BUS:-1}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CRUMBS_DIR="${CRUMBS_DIR:-$HERE/..}"
 LINUX_WIRE_DIR="${LINUX_WIRE_DIR:-}"
-CONTRACTS_DIR="${CONTRACTS_DIR:-}"
 
 field() {
     # field <label> <value> <env-var-name>
@@ -62,7 +61,6 @@ echo
 echo "--- repositories ---"
 printf '%-22s %s\n' "CRUMBS" "$(repo_sha "$CRUMBS_DIR")"
 field "linux-wire" "${LINUX_WIRE_DIR:+$(repo_sha "$LINUX_WIRE_DIR")}" "LINUX_WIRE_DIR"
-field "bread-crumbs-contracts" "${CONTRACTS_DIR:+$(repo_sha "$CONTRACTS_DIR")}" "CONTRACTS_DIR"
 
 echo
 echo "--- I2C bus /dev/i2c-$BUS ---"
@@ -97,9 +95,10 @@ if [ "$found_clock" -eq 0 ]; then
     echo "  driver does not expose a baudrate parameter on this host"
 fi
 
-# Which controller drives the bus: the Pi 4's hardware controller and i2c-gpio
-# fail at very different rates (feastorg/Slice_DCMT#145), so every run records
-# the adapter's kernel name and the config.txt lines that set I2C up.
+# Which controller drives the bus: on a Raspberry Pi the hardware controller and
+# i2c-gpio can fail at very different rates around a target's clock stretch,
+# so every run records the adapter's kernel name and the config.txt lines that
+# set I2C up.
 echo
 echo "--- I2C controller ---"
 if [ -r "/sys/bus/i2c/devices/i2c-$BUS/name" ]; then
