@@ -1,7 +1,8 @@
 # Platform Setup
 
 How to get CRUMBS compiling and a first pair of devices talking on each
-platform. Peripherals run on Arduino (AVR and ESP32 are the tested cores); a
+platform. Peripherals run on Arduino: AVR is tested on hardware, and ESP32 is
+built in CI but not yet run on hardware ([roadmap](roadmap.md)). A
 controller runs on Arduino or on Linux over `i2c-dev`.
 
 ## Arduino IDE
