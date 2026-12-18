@@ -1,0 +1,52 @@
+% What two boards must agree on to work together, layer by layer, and which
+% layers CRUMBS fixes. Bottom up: the lower layers are necessary and not
+% sufficient.
+\documentclass[border=6pt]{standalone}
+\usepackage{crumbs-fig}
+\begin{document}
+\begin{tikzpicture}[
+    txt/.style={font=\footnotesize, align=left, anchor=west, inner sep=0pt},
+    hd/.style={font=\footnotesize\bfseries, anchor=south west, inner sep=0pt},
+  ]
+  \def\xa{0}     % column edges
+  \def\xb{3.4}
+  \def\xc{8.0}
+  \def\xd{13.4}
+  \def\h{1.0}    % row height
+  \def\pad{0.15}
+
+  \node[hd] at (\xa+\pad, 0.12) {layer};
+  \node[hd] at (\xb+\pad, 0.12) {both sides must agree on};
+  \node[hd] at (\xc+\pad, 0.12) {fixed by};
+
+  % rows, top (application) to bottom (physical)
+  \foreach \i/\layer/\what/\who/\fill in {
+      1/meaning and behaviour/{units, what a command does,\\when it is safe}/{the family's documentation;\\nothing checks it}/white,
+      2/family contract/{type ID, opcodes,\\payload fields and order}/{a family header made with CRUMBS's\\macros; the compiler checks it}/crumbsIsr,
+      3/identity and version/{which family and version\\a board runs}/{CRUMBS: the version reply,\\opcode \texttt{0x00}}/crumbsHeader,
+      4/transactions/{how to set, query\\and confirm}/{CRUMBS: SET; SET\_REPLY then\\read; GET\_ACK}/crumbsHeader,
+      5/frame/{bytes on the wire, length,\\integrity}/{CRUMBS: type, opcode, length,\\payload, CRC-8}/crumbsHeader,
+      6/electrical bus/{voltage, pull-ups, clock,\\addresses}/{I\textsuperscript{2}C and SMBus;\\the system builder}/crumbsBus,
+      7/physical/{connector, pin-out, power}/{the hardware platform}/crumbsBus} {
+    \pgfmathsetmacro{\yt}{-(\i-1)*\h}
+    \pgfmathsetmacro{\ym}{\yt-\h/2}
+    \filldraw[fill=\fill, draw=black] (\xa, \yt) rectangle (\xd, \yt-\h);
+    \draw (\xb, \yt) -- (\xb, \yt-\h);
+    \draw (\xc, \yt) -- (\xc, \yt-\h);
+    \node[txt] at (\xa+\pad, \ym) {\layer};
+    \node[txt] at (\xb+\pad, \ym) {\what};
+    \node[txt] at (\xc+\pad, \ym) {\who};
+  }
+
+  \draw[brace] (\xd+0.15, -1*\h) -- (\xd+0.15, -5*\h)
+    node[midway, right=7pt, note, align=left] {CRUMBS};
+  \draw[brace] (\xd+0.15, -5*\h-0.05) -- (\xd+0.15, -7*\h)
+    node[midway, right=7pt, note, align=left] {below\\CRUMBS};
+
+  \node[note, anchor=north west, align=left, text width=13.4cm] at (\xa, -7*\h-0.2)
+    {Two boards with the same connector and the same bus can still disagree on everything
+     above the bus. CRUMBS fixes the frame, the transactions and the identity format, and
+     gives each family a header that both sides compile; what a command means stays with
+     the family.};
+\end{tikzpicture}
+\end{document}
