@@ -732,8 +732,9 @@ int crumbs_controller_read_ack(const crumbs_device_t *dev, crumbs_ack_t *out)
    not one crumbs_build_version_reply() builds and is refused. An older
    peripheral's echo of 0xFD can form a valid record whose counter never
    moves, which would read as "not advanced" on every send; its version
-   reply cannot. Staged and read up to CRUMBS_ACK_READ_ATTEMPTS times, as
-   read_ack is. */
+   reply cannot. Staged and read up to CRUMBS_ACK_READ_ATTEMPTS times while
+   the read fails, as read_ack is; a reply that decodes but is too short or
+   too old returns at once. */
 static int ack_supported(const crumbs_device_t *dev)
 {
     crumbs_message_t stage;
