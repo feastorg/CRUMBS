@@ -13,6 +13,7 @@ under `records/`.
 | `env-header.sh` | Records the environment: machine facts measured, physical facts supplied by the operator. |
 | `run-composition.sh` | Records one bus condition and appends a row to `records/manifest.tsv`. |
 | `nano_controller/` | The same phases with an Arduino as the controller. |
+| `analysis/` | Desk analyses, no bus: what passes the checks when a reply is cut short or damaged, and when a confirmed SET's outcome can be trusted. |
 
 ## What it measures
 
