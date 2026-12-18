@@ -164,7 +164,10 @@ at each rate:
 
 Both failures fit the peripheral missing the first SCL edge after its stretch
 and ending up one bit behind. A bad reply is correct up to some byte, then
-`0xFF`, and fails the CRC. A SET whose write NACKs is not delivered by a
+`0xFF`, and nearly always fails the CRC. Not always: a reply cut short after
+its header passes the CRC about one time in 256 and arrives as another valid
+message, and a fixed reply cut at the same byte passes or fails the same way
+every time ([bench/analysis](../bench/analysis/README.md)). A SET whose write NACKs is not delivered by a
 controller retry, though the controller sees the retry succeed: the
 peripheral's ACK masks the controller's STOP, the retry arrives in the same
 receive buffer as the failed frame, and the decoder rejects the result. It is
@@ -226,7 +229,7 @@ restarts starts again from all zeros:
 
 | After the SET | Means |
 | --- | --- |
-| all four bytes equal to the baseline, status not `0x00` | not advanced: the frame did not arrive intact; send it again |
+| all four bytes equal to the baseline, status not `0x00` | not advanced: taken as the frame not arriving intact; send it again |
 | status `0x00` | unknown: the peripheral has counted nothing since it started, which is both a lost first frame and a frame applied before a restart; do not re-send |
 | counter equal to the baseline, record different | unknown: the counter came round, or the peripheral restarted and counted back to it; do not re-send |
 | counter changed, same opcode | the status says applied, refused or rejected |
@@ -235,6 +238,26 @@ restarts starts again from all zeros:
 So the first SET to a peripheral that has counted nothing since it started is
 never re-sent. A restart that brings the record back to exactly the baseline
 still reads as not advanced; the counter cannot rule that out.
+
+The record names the last frame's opcode, not which frame it was, so the
+outcome describes this SET only while, between the baseline read and the last
+read:
+
+- nothing else sends the peripheral a command with the same opcode: no other
+  controller or thread, and not this controller's own non-strict scan probe.
+  Otherwise another sender's frame is reported as this one: applied when it
+  was not, or with that frame's status;
+- the peripheral does not restart into a record equal to the baseline. One
+  restart is enough when the baseline was the second identical SET since
+  boot; not advanced then sends the SET again, and with `max_sends` above 1 it
+  is applied twice;
+- fewer than 256 command frames are counted, or the counter can wrap back to
+  the baseline with the same effect.
+
+Applied means the handler returned without refusing, not that its effect
+happened. A bounded model of `crumbs_controller_send_confirmed()` found no
+wrong outcome within these assumptions, and exactly these three outside them
+([bench/analysis](../bench/analysis/README.md#confirmed-set-outcomes-ack_modelpy)).
 
 ![crumbs_ack_classify(before, after, opcode) as a decision tree, starting from the ACK record read after the SET compared with the baseline. If after.status is none (0x00): unknown, no record, the peripheral started or restarted; do not send again. Otherwise, if after.counter equals before.counter: when opcode, status and reason are also all as before, not advanced, the record is unchanged and taken as lost, send again; when not, unknown, the counter came round or the peripheral restarted, do not send again. If the counter moved and after.opcode is not the SET's opcode: mismatch, another opcode was counted, do not send again. If it is the SET's opcode, the SET was counted and its status gives the outcome: APPLIED is applied, REFUSED is refused, anything else (no handler, wrong type) is rejected. Not advanced is the only outcome send_confirmed() sends again on; the others are returned with nothing sent again, because the SET may already have been applied.](figures/ack-classify.svg)
 
