@@ -154,12 +154,15 @@ extern "C"
 
 /** @name crumbs_ack_classify() and crumbs_controller_send_confirmed() outcomes
  *  Non-negative: what the peripheral reported. Only CRUMBS_SET_APPLIED (0)
- *  means the command took effect.
+ *  means the command took effect. They describe this SET only while nothing
+ *  else sends the same opcode, the peripheral does not restart back to the
+ *  baseline record, and fewer than 256 frames are counted between the reads
+ *  (docs/protocol.md, GET_ACK).
  *  @{ */
 #define CRUMBS_SET_APPLIED 0      /**< The counter advanced and the command was applied. */
 #define CRUMBS_SET_REFUSED 1      /**< The counter advanced and a handler refused the command. */
 #define CRUMBS_SET_REJECTED 2     /**< The counter advanced and nothing took the command. */
-#define CRUMBS_SET_NOT_ADVANCED 3 /**< The record equals the baseline, status not none: the frame never arrived intact. */
+#define CRUMBS_SET_NOT_ADVANCED 3 /**< The record equals the baseline, status not none: taken as the frame not arriving intact. */
 /** @} */
 
 /**
