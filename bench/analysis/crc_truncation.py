@@ -697,7 +697,7 @@ def main():
     bit_errors(rows, md)
     runtime = time.time() - t0
     with open(os.path.join(OUT, "crc_truncation.csv"), "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     write_md(md, log, runtime)
