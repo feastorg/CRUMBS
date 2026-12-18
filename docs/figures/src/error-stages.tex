@@ -1,0 +1,58 @@
+% Where CRUMBS catches each kind of mistake, from compile time to never.
+% Each entry names a real check (crumbs_ops.h, tests/, crumbs_core.c) or a
+% result of bench/analysis/.
+\documentclass[border=6pt]{standalone}
+\usepackage{crumbs-fig}
+\begin{document}
+\begin{tikzpicture}[
+    stage/.style={draw, rounded corners=2pt, font=\footnotesize, inner sep=5pt,
+                  anchor=north west,
+                  execute at begin node={\begin{minipage}[t][5.3cm][t]{3.55cm}\raggedright
+                                         \hyphenpenalty=10000\exhyphenpenalty=10000},
+                  execute at end node={\end{minipage}}},
+    head/.style={font=\footnotesize\bfseries, align=left, anchor=south west, inner sep=0pt,
+                 text width=3.55cm},
+  ]
+  \def\w{3.95}
+
+  \node[head] at (0*\w, 0.12) {1.\ compile time\\\mdseries\texttt{crumbs\_ops.h}};
+  \node[stage, fill=crumbsIsr] at (0*\w, 0)
+    {type ID \texttt{0x01}--\texttt{0xFF}\\[3pt]
+     opcode in range, not reserved (\texttt{0x00}, \texttt{0xFD}, \texttt{0xFE}), no
+     duplicates\\[3pt]
+     payload fields add up to the declared length, at most 27 bytes\\[3pt]
+     \textcolor{crumbsNote}{\texttt{tests/compile\_fail/}: each case must fail with its message}};
+
+  \node[head] at (1*\w, 0.12) {2.\ conformance\\\mdseries the test suites};
+  \node[stage, fill=crumbsIsr] at (1*\w, 0)
+    {C encoder and decoder against golden vectors\\[3pt]
+     the Python binding against the same vectors, written by the C code\\[3pt]
+     malformed and padded frames, the acknowledgement cases\\[3pt]
+     \textcolor{crumbsNote}{catches the two codecs drifting apart}};
+
+  \node[head] at (2*\w, 0.12) {3.\ first contact\\\mdseries identity};
+  \node[stage, fill=crumbsHeader] at (2*\w, 0)
+    {version reply (\texttt{0x00}): CRUMBS version and the module's own\\[3pt]
+     \texttt{read\_expect()}: the reply's type and opcode are the ones asked for\\[3pt]
+     confirmed SET refused below \texttt{CRUMBS\_ACK\_MIN\_VERSION}};
+
+  \node[head] at (3*\w, 0.12) {4.\ every frame\\\mdseries run time};
+  \node[stage, fill=crumbsHeader] at (3*\w, 0)
+    {length at most 27 bytes\\[3pt]
+     CRC-8 over the frame\\[3pt]
+     a peripheral with a declared type rejects other types\\[3pt]
+     no handler for the opcode: rejected\\[3pt]
+     the handler refuses: refused\\[3pt]
+     GET\_ACK reports which of these happened};
+
+  \node[head] at (4*\w, 0.12) {5.\ never caught\\\mdseries by CRUMBS};
+  \node[stage, fill=crumbsCrc] at (4*\w, 0)
+    {a field that keeps its width and changes its meaning\\[3pt]
+     a handler that reads \texttt{data[]} by hand, not through the codec\\[3pt]
+     CRC escapes: about 1 in 256 replies cut short after the header; two flips 127
+     bits apart in frames of 16 bytes or more; some length-byte errors};
+
+  \draw[-{Stealth[length=6pt]}, thick, crumbsNote] (0, -5.85) -- (5*\w-0.4, -5.85)
+    node[pos=0.5, below, note] {earlier and cheaper to fix \hspace{4.5cm} later, or not at all};
+\end{tikzpicture}
+\end{document}

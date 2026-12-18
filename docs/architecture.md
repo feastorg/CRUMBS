@@ -248,6 +248,14 @@ run CRUMBS peripherals beside Bosch and Atlas Scientific sensors.
 [create-a-family.md](create-a-family.md) walks through building one;
 `examples/families_usage/lhwit_family/` is the reference.
 
+## Where mistakes are caught
+
+![Where CRUMBS catches each kind of mistake, in five stages from earlier and cheaper to fix to never. 1, compile time, crumbs_ops.h: type ID 0x01 to 0xFF; opcode in range, not reserved (0x00, 0xFD, 0xFE), no duplicates; payload fields add up to the declared length, at most 27 bytes; tests/compile_fail/ requires each case to fail with its message. 2, conformance, the test suites: C encoder and decoder against golden vectors; the Python binding against the same vectors, written by the C code; malformed and padded frames and the acknowledgement cases; this catches the two codecs drifting apart. 3, first contact, identity: the version reply (0x00) with the CRUMBS version and the module's own; read_expect() checks the reply's type and opcode are the ones asked for; a confirmed SET is refused below CRUMBS_ACK_MIN_VERSION. 4, every frame, run time: length at most 27 bytes; CRC-8 over the frame; a peripheral with a declared type rejects other types; no handler for the opcode, rejected; the handler refuses, refused; GET_ACK reports which of these happened. 5, never caught by CRUMBS: a field that keeps its width and changes its meaning; a handler that reads data[] by hand, not through the codec; CRC escapes, about 1 in 256 replies cut short after the header, two flips 127 bits apart in frames of 16 bytes or more, and some length-byte errors.](figures/error-stages.svg)
+
+*The CRC escapes are measured in [bench/analysis](../bench/analysis/README.md).
+What reaches stage 5 is the family's to document and the application's to
+check.*
+
 ## Handler tables
 
 Each peripheral context has two tables, SET handlers and reply handlers, of

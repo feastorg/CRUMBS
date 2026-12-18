@@ -34,6 +34,13 @@ and Linux (controller, over `i2c-dev`).
 - No heap, one static context; a minimal peripheral costs about 1.35 KB of
   flash and 164 B of RAM on an Uno.
 
+![What two boards must agree on to work together, as seven layers from the top. Meaning and behaviour (units, what a command does, when it is safe): the family's documentation; nothing checks it. Family contract (type ID, opcodes, payload fields and order): a family header made with CRUMBS's macros, which the compiler checks. Identity and version (which family and version a board runs): CRUMBS, the version reply, opcode 0x00. Transactions (how to set, query and confirm): CRUMBS, SET, SET_REPLY then read, GET_ACK. Frame (bytes on the wire, length, integrity): CRUMBS, type, opcode, length, payload, CRC-8. Electrical bus (voltage, pull-ups, clock, addresses): I2C and SMBus, and the system builder. Physical (connector, pin-out, power): the hardware platform. The family contract through the frame are CRUMBS's; the electrical bus and physical layers are below it.](docs/figures/interop-layers.svg)
+
+*Two boards with the same connector and bus can still disagree on everything
+above it. CRUMBS fixes the frame, the transactions and the identity format,
+and gives each family a header both sides compile; what a command means stays
+with the family.*
+
 ## Quick start
 
 Peripheral (Arduino):
