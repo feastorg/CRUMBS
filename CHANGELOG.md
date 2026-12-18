@@ -8,6 +8,7 @@ All notable changes to CRUMBS are documented in this file.
 
 ### Added
 
+- `bench/analysis/`: two deterministic desk analyses. `crc_truncation.py` measures what passes the controller's checks when a reply is cut short (about 1 in 256 after the header, with `0xFF` or `0x00` fill) or bit-damaged. `ack_model.py` is a bounded model of `crumbs_controller_send_confirmed()`, listing the assumptions under which its outcome is sound and the three ways it is not.
 - `bench/`: a harness that measures CRUMBS on a real bus (scan reliability, query and read failures by stage, the CRC counter, and confirmed SETs swept over payload length with exact 95 % intervals), from a Linux controller or, in `bench/nano_controller/`, an Arduino. Runs are recorded under `bench/records/`. It is not part of the PlatformIO or Python packages.
 - `CITATION.cff`, with the Zenodo concept DOI `10.5281/zenodo.25214252`, which resolves to the latest archived release, and a DOI badge in the README. `release.yml` checks its version against the tag. (#158)
 
