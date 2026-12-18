@@ -1,0 +1,17 @@
+project	env	ram_bytes	ram_total	flash_bytes	flash_total
+a_bare	nanoatmega328new	9	2048	444	30720
+a_bare	esp32dev	22804	327680	256785	1310720
+b_wire_matched	nanoatmega328new	232	2048	2066	30720
+b_wire_matched	esp32dev	24384	327680	290301	1310720
+c_crumbs_matched_h0	nanoatmega328new	234	2048	3022	30720
+c_crumbs_matched_h0	esp32dev	24392	327680	291561	1310720
+c_crumbs_matched	nanoatmega328new	396	2048	3420	30720
+c_crumbs_matched	esp32dev	24688	327680	291833	1310720
+b_wire	nanoatmega328new	195	2048	2024	30720
+b_wire	esp32dev	24352	327680	290233	1310720
+c_crumbs_h0	nanoatmega328new	235	2048	3094	30720
+c_crumbs_h0	esp32dev	24400	327680	291509	1310720
+c_crumbs_h8	nanoatmega328new	317	2048	3264	30720
+c_crumbs_h8	esp32dev	24544	327680	291641	1310720
+c_crumbs	nanoatmega328new	397	2048	3266	30720
+c_crumbs	esp32dev	24688	327680	291641	1310720

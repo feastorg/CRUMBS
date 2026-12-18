@@ -1,0 +1,27 @@
+Processing nanoatmega328new (platform: platformio/atmelavr @ 5.3.0; board: nanoatmega328new; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/atmelavr/nanoatmega328new.html
+PLATFORM: Atmel AVR (5.3.0) > Arduino Nano ATmega328 (New Bootloader)
+HARDWARE: ATMEGA328P 16MHz, 2KB RAM, 30KB Flash
+DEBUG: Current (avr-stub) External (avr-stub, simavr)
+PACKAGES: 
+ - framework-arduino-avr @ 5.4.0 
+ - toolchain-atmelavr @ 1.70300.191015 (7.3.0)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 6 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- CRUMBS @ 0.18.0
+Building in release mode
+Checking size .pio/build/nanoatmega328new/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [==        ]  19.3% (used 396 bytes from 2048 bytes)
+Flash: [=         ]  11.1% (used 3420 bytes from 30720 bytes)
+========================= [SUCCESS] Took 0.39 seconds =========================
+
+Environment       Status    Duration
+----------------  --------  ------------
+nanoatmega328new  SUCCESS   00:00:00.388
+========================= 1 succeeded in 00:00:00.388 =========================

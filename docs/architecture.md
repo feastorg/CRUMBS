@@ -298,11 +298,12 @@ arm-none-eabi-gcc 14.2.1; x86-64: gcc 14.2.0):
 AVR. The receive and reply paths each keep one 31-byte frame and one message
 on the stack.
 
-Whole-program cost on an Arduino Uno (`arduino-cli compile --fqbn
-arduino:avr:uno`, arduino:avr 1.8.8, sketches in `tests/footprint/`): the
-minimal CRUMBS peripheral — init plus one reply handler, no Serial — is 3420 B
-flash / 396 B RAM, against 2066 B / 232 B for the bare-`Wire` sketch of the
-same shape. The library therefore costs about 1.35 KB of flash and 164 B of RAM
+Whole-program cost on an ATmega328P (Arduino Nano with PlatformIO, Atmel AVR
+platform 5.3.0; an Uno built with `arduino-cli`, arduino:avr 1.8.8, gives the
+same bytes; sketches and record in [`bench/footprint/`](../bench/footprint/README.md)):
+the minimal CRUMBS peripheral — init plus one reply handler, no Serial — is
+3420 B flash / 396 B RAM, against 2066 B / 232 B for the bare-`Wire` sketch of
+the same shape. The library therefore costs about 1.35 KB of flash and 164 B of RAM
 at the default table size, 148 B of flash and 5 B of RAM of it the SET
 acknowledgement; with the tables compiled out the same sketch is
 3022 B / 234 B (its handler registration then fails, so that figure is library

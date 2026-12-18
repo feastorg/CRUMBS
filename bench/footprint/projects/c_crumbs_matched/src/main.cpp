@@ -1,3 +1,4 @@
+#include <Arduino.h>
 // Minimal CRUMBS peripheral: init + one reply handler, no Serial.
 #include <crumbs_arduino.h>
 #include <crumbs_message_helpers.h>
