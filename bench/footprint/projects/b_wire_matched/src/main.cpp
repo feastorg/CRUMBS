@@ -1,3 +1,4 @@
+#include <Arduino.h>
 // Baseline: a bare-Wire peripheral with the same shape as crumbs_min.
 #include <Wire.h>
 static volatile uint8_t rx[32];
