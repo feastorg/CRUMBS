@@ -1,0 +1,54 @@
+% crumbs_ack_classify(before, after, opcode) as a decision tree
+% (docs/protocol.md#get_ack-0xfd-the-set-acknowledgement). Tests in the
+% order the code makes them; both records already valid.
+\documentclass[border=6pt]{standalone}
+\usepackage{crumbs-fig}
+\begin{document}
+\begin{tikzpicture}[
+    test/.style={draw, fill=crumbsHeader, rounded corners=2pt, align=center,
+                 font=\footnotesize, inner sep=4pt, minimum height=0.9cm},
+    result/.style={draw, rounded corners=6pt, align=center, font=\footnotesize,
+                   inner sep=4pt, minimum height=0.9cm},
+    resend/.style={result, fill=crumbsCrc},
+    stop/.style={result, fill=crumbsData},
+    counted/.style={result, fill=crumbsIsr},
+    arr/.style={-{Stealth[length=5pt]}, thick},
+    lab/.style={font=\scriptsize, text=crumbsNote},
+  ]
+  \node[draw, fill=white, rounded corners=2pt, align=center, font=\footnotesize, inner sep=4pt]
+    (start) at (0, 0) {ACK record read after the SET,\\compared with the baseline};
+
+  \node[test] (t1) at (0, -1.6) {\texttt{after.status} is\\none (\texttt{0x00})?};
+  \node[test] (t2) at (0, -3.4) {\texttt{after.counter} ==\\\texttt{before.counter}?};
+  \node[test] (t3) at (0, -5.4) {\texttt{after.opcode} ==\\the SET's opcode?};
+  \node[test] (t4) at (4.6, -3.4) {opcode, status, reason\\all as before?};
+
+  \node[stop, text width=3.4cm] (unk1) at (-4.4, -1.6)
+    {\textbf{unknown}\\no record: the peripheral\\started or restarted;\\do not send again};
+  \node[resend, text width=3.0cm] (na) at (9.0, -2.4)
+    {\textbf{not advanced}\\record unchanged,\\taken as lost:\\send again};
+  \node[stop, text width=3.0cm] (unk2) at (9.0, -4.4)
+    {\textbf{unknown}\\counter came round or\\restarted: do not send again};
+  \node[stop, text width=3.4cm] (mm) at (-4.4, -5.4)
+    {\textbf{mismatch}\\another opcode was counted:\\do not send again};
+  \node[counted, text width=6.6cm] (ok) at (0, -7.3)
+    {\textbf{counted:} the status gives the outcome\\
+     \texttt{APPLIED} $\rightarrow$ applied \quad \texttt{REFUSED} $\rightarrow$ refused\\
+     anything else (no handler, wrong type) $\rightarrow$ rejected};
+
+  \draw[arr] (start) -- (t1);
+  \draw[arr] (t1) -- node[lab, above] {yes} (unk1);
+  \draw[arr] (t1) -- node[lab, right] {no} (t2);
+  \draw[arr] (t2) -- node[lab, above] {yes} (t4);
+  \draw[arr] (t2) -- node[lab, right] {no} (t3);
+  \draw[arr] (t4.east) -- ++(0.35, 0) |- node[lab, pos=0.75, above] {yes} (na.west);
+  \draw[arr] (t4.east) -- ++(0.35, 0) |- node[lab, pos=0.75, below] {no} (unk2.west);
+  \draw[arr] (t3) -- node[lab, above] {no} (mm);
+  \draw[arr] (t3) -- node[lab, right] {yes} (ok);
+
+  \node[note, anchor=north west, align=left, text width=13.6cm] at (-6.2, -8.35)
+    {Green: the SET was counted. Orange: the only outcome
+     \texttt{send\_confirmed()} sends again on. Grey: the outcome is returned and
+     nothing is sent again, because the SET may already have been applied.};
+\end{tikzpicture}
+\end{document}
