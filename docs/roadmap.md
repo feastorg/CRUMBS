@@ -36,7 +36,7 @@ Work that is planned is tracked in [GitHub issues](https://github.com/feastorg/C
 
 - Benchmark suite: encode/decode, handler dispatch, CRC-8, memory footprint
 - `docs/performance.md` with platform results (AVR, ESP32, Linux)
-- Target: 1000 msg/sec @ 100kHz I²C on Arduino Nano; <3KB flash, <200B RAM
+- Target: 1000 msg/sec @ 100kHz I²C on Arduino Nano for small unconfirmed SETs (an 8-byte SET is about 1.2 ms on the wire). A query and a confirmed SET are bounded far lower by the default 10 ms query delay: about 74/s and 24/s from wire time plus delay alone. Footprint targets <3KB flash, <200B RAM for CRUMBS's own share, measured against a bare `Wire` sketch
 - CI integration: automated benchmarks, regression tracking
 
 ---
