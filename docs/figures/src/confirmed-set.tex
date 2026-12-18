@@ -1,0 +1,71 @@
+% crumbs_controller_send_confirmed() as a sequence (docs/architecture.md).
+% Time runs down. Each "GET" is a SET_REPLY write, the query delay, then a read.
+\documentclass[border=6pt]{standalone}
+\usepackage{crumbs-fig}
+\begin{document}
+\begin{tikzpicture}[
+    msg/.style={-{Stealth[length=5pt]}, thick},
+    ret/.style={-{Stealth[length=5pt]}, densely dashed, crumbsNote},
+    stepno/.style={anchor=east, font=\footnotesize\bfseries, text=crumbsNote},
+    exitnote/.style={draw, rounded corners=2pt, fill=crumbsData, align=left,
+                font=\footnotesize, inner sep=3pt, anchor=west},
+  ]
+  \def\C{0}      % controller lifeline
+  \def\P{6.2}    % peripheral lifeline
+  \def\top{0}
+  \def\bot{-9.25}
+
+  % lifelines
+  \node[draw, fill=crumbsHeader, font=\small, minimum width=3.1cm] (ch) at (\C, 0.55)
+    {\texttt{send\_confirmed()}};
+  \node[draw, fill=crumbsHeader, font=\small, minimum width=2.6cm] (ph) at (\P, 0.55)
+    {peripheral};
+  \draw[crumbsNote] (\C, \top) -- (\C, \bot);
+  \draw[crumbsNote] (\P, \top) -- (\P, \bot);
+
+  % 1. version check
+  \node[stepno] at (-0.25, -0.6) {1};
+  \draw[msg] (\C, -0.6) -- node[above, font=\footnotesize] {GET \texttt{0x00}: version} (\P, -0.6);
+  \draw[ret] (\P, -1.1) -- node[above, font=\footnotesize] {version reply} (\C, -1.1);
+  \node[exitnote] at (\P+0.4, -0.85) {below \texttt{CRUMBS\_ACK\_MIN\_VERSION}\\or under 5 bytes: return\\\texttt{CRUMBS\_RX\_REPLY\_MISMATCH},\\nothing sent};
+
+  % 2. baseline
+  \node[stepno] at (-0.25, -2.0) {2};
+  \draw[msg] (\C, -2.0) -- node[above, font=\footnotesize] {GET \texttt{0xFD}: ACK record} (\P, -2.0);
+  \draw[ret] (\P, -2.5) -- node[above, font=\footnotesize] {\texttt{before}} (\C, -2.5);
+  \node[exitnote] at (\P+0.4, -2.25) {read fails: return its code,\\nothing sent};
+
+  % loop frame
+  \draw[crumbsNote, rounded corners=2pt] (-0.75, -3.05) rectangle (\P+0.55, -8.35);
+  \node[draw, crumbsNote, fill=white, font=\footnotesize, anchor=north west, inner sep=2pt]
+    at (-0.75, -3.05) {loop: up to \texttt{max\_sends}};
+
+  % 3. the SET
+  \node[stepno] at (-0.25, -3.9) {3};
+  \draw[msg] (\C, -3.9) -- node[above, font=\footnotesize] {the SET (write result ignored)} (\P, -3.9);
+  \node[isr, anchor=west] at (\P+0.4, -3.9) {counts the frame:\\counter, opcode,\\status, reason};
+
+  % 4. after
+  \node[stepno] at (-0.25, -5.0) {4};
+  \draw[msg] (\C, -5.0) -- node[above, font=\footnotesize] {GET \texttt{0xFD}: ACK record} (\P, -5.0);
+  \draw[ret] (\P, -5.5) -- node[above, font=\footnotesize] {\texttt{after}} (\C, -5.5);
+  \node[exitnote] at (\P+0.4, -5.25) {read fails: return its code,\\never send again};
+
+  % 5. compare
+  \node[stepno] at (-0.25, -6.5) {5};
+  \node[draw, fill=crumbsCrc, font=\footnotesize, align=center, inner sep=3pt, anchor=west]
+    (cmp) at (0.15, -6.5) {\texttt{crumbs\_ack\_classify(before, after, opcode)}};
+  \node[note, anchor=north west, align=left] at (0.15, -6.95)
+    {not advanced (the frame was lost): send again\\
+     applied, refused, rejected, mismatch\\
+     or unknown: return it};
+
+  % exhausted
+  \node[note, anchor=north west, align=left] at (0.15, -8.6)
+    {every send lost: return \texttt{CRUMBS\_SET\_NOT\_ADVANCED}};
+
+  \node[note, anchor=north west, align=left] at (-0.75, -9.5)
+    {Each GET writes a SET\_REPLY frame, waits \texttt{CRUMBS\_DEFAULT\_QUERY\_DELAY\_US},\\
+     then reads; steps 1, 2 and 4 make up to \texttt{CRUMBS\_ACK\_READ\_ATTEMPTS} attempts, each staging again.};
+\end{tikzpicture}
+\end{document}

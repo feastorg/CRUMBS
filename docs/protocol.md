@@ -236,18 +236,7 @@ So the first SET to a peripheral that has counted nothing since it started is
 never re-sent. A restart that brings the record back to exactly the baseline
 still reads as not advanced; the counter cannot rule that out.
 
-```mermaid
-flowchart TD
-    S(["ACK record read<br/>after the SET,<br/>vs. the baseline"]) --> A{{"status is<br/>none (0x00)?"}}
-    A -- yes --> U["unknown:<br/>do not re-send"]
-    A -- no --> B{{"counter same<br/>as baseline?"}}
-    B -- yes --> C{{"all four bytes<br/>same as baseline?"}}
-    C -- yes --> N["not advanced:<br/>send again"]
-    C -- no --> U
-    B -- no --> D{{"opcode is<br/>the SET's?"}}
-    D -- no --> M["mismatch:<br/>do not re-send"]
-    D -- yes --> SS["SET counted:<br/>the status says<br/>applied, refused<br/>or rejected"]
-```
+![crumbs_ack_classify(before, after, opcode) as a decision tree, starting from the ACK record read after the SET compared with the baseline. If after.status is none (0x00): unknown, no record, the peripheral started or restarted; do not send again. Otherwise, if after.counter equals before.counter: when opcode, status and reason are also all as before, not advanced, the record is unchanged and taken as lost, send again; when not, unknown, the counter came round or the peripheral restarted, do not send again. If the counter moved and after.opcode is not the SET's opcode: mismatch, another opcode was counted, do not send again. If it is the SET's opcode, the SET was counted and its status gives the outcome: APPLIED is applied, REFUSED is refused, anything else (no handler, wrong type) is rejected. Not advanced is the only outcome send_confirmed() sends again on; the others are returned with nothing sent again, because the SET may already have been applied.](figures/ack-classify.svg)
 
 *The table above, for two valid records, in the order `crumbs_ack_classify()`
 and the Python binding's `classify()` test it. Unknown is
