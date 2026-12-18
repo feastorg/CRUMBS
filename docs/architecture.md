@@ -186,30 +186,7 @@ sequenceDiagram
 `led_get_state()`. The wait is `CRUMBS_DEFAULT_QUERY_DELAY_US`. A failing step returns at once; nothing is
 retried.*
 
-```mermaid
-sequenceDiagram
-    participant C as send_confirmed()
-    participant P as Peripheral
-    C->>P: GET 0x00: version
-    opt version too old, or reply too short
-        Note over C,P: return CRUMBS_RX_REPLY_MISMATCH,<br/>nothing sent
-    end
-    C->>P: GET 0xFD: ACK record (baseline)
-    loop up to max_sends
-        C->>P: the SET (write result ignored)
-        C->>P: GET 0xFD: ACK record (after)
-        opt the read failed
-            Note over C,P: return the read's code,<br/>never re-send
-        end
-        Note over C: compare after<br/>with baseline
-        alt not advanced: the SET was lost
-            Note over C,P: send again
-        else anything else
-            Note over C,P: return applied, refused, rejected,<br/>CRUMBS_RX_ACK_MISMATCH<br/>or CRUMBS_RX_ACK_UNKNOWN
-        end
-    end
-    Note over C,P: every send lost:<br/>return CRUMBS_SET_NOT_ADVANCED
-```
+![crumbs_controller_send_confirmed() as a sequence between the controller and the peripheral, time running down. Step 1: GET 0x00, the version; below CRUMBS_ACK_MIN_VERSION or under 5 bytes it returns CRUMBS_RX_REPLY_MISMATCH with nothing sent. Step 2: GET 0xFD, the ACK record, read as the baseline; if the read fails it returns its code with nothing sent. Then a loop of up to max_sends: step 3 sends the SET, its write result ignored, and the peripheral counts the frame (counter, opcode, status, reason); step 4 reads GET 0xFD again as after, and a failed read returns its code and never sends again; step 5 calls crumbs_ack_classify(before, after, opcode): not advanced, the frame was lost, sends again; applied, refused, rejected, mismatch or unknown is returned. If every send is lost it returns CRUMBS_SET_NOT_ADVANCED. Each GET writes a SET_REPLY frame, waits CRUMBS_DEFAULT_QUERY_DELAY_US and reads; steps 1, 2 and 4 make up to CRUMBS_ACK_READ_ATTEMPTS attempts, each staging again.](figures/confirmed-set.svg)
 
 *`crumbs_controller_send_confirmed()`. "Too old" is a version below
 `CRUMBS_ACK_MIN_VERSION`; "too short" is a payload under 5 bytes. If the
@@ -251,19 +228,7 @@ A family is one header shared by controller and peripheral firmware:
   `CRUMBS_DEFINE_SEND_OP` / `CRUMBS_DEFINE_SEND_OP_0` / `CRUMBS_DEFINE_GET_OP`
   over a `crumbs_device_t` that binds context, address and bus functions.
 
-```mermaid
-flowchart TD
-    H["family header<br/>(e.g. led_ops.h)"]
-    H --> F["CRUMBS_DEFINE_FAMILY<br/>type ID, opcodes"]
-    H --> PL["CRUMBS_DEFINE_PAYLOAD<br/>struct, pack, unpack"]
-    H --> W["CRUMBS_DEFINE_SEND_OP,<br/>_SEND_OP_0, _GET_OP<br/>controller functions"]
-    F --> W
-    PL --> W
-    W -- "calls" --> CTRL["controller<br/>firmware"]
-    F -- "registers<br/>handlers" --> PER["peripheral<br/>firmware"]
-    PL -- "unpacks,<br/>packs replies" --> PER
-    CTRL <-. "I2C frames at run time" .-> PER
-```
+![One family header, for example led_ops.h, holds three macros: CRUMBS_DEFINE_FAMILY (type ID and opcode list), CRUMBS_DEFINE_PAYLOAD (struct, field order, pack and unpack) and CRUMBS_DEFINE_SEND_OP, _SEND_OP_0 and _GET_OP (controller functions). The payload and controller functions are compiled into the controller firmware (Arduino or Linux C), which calls the generated send and get functions; the family and payload definitions are compiled into the peripheral firmware, which registers a handler per opcode and unpacks requests and packs replies. At run time the two exchange I2C frames: type_id, opcode, packed payload, CRC. Checked when either side compiles: the type ID is 0x01 to 0xFF; every opcode is 0x01 to 0xFF, not a reserved one, and distinct from the others; each payload's fields add up to its declared length, at most 27 bytes. Not checked: code that indexes data[] by hand instead of the codec, and two sides built from different revisions of the header, which the version reply (opcode 0x00) is for.](figures/family-contract.svg)
 
 *One header, compiled into both sides. What the compiler checks is below.*
 
