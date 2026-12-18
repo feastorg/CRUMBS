@@ -14,6 +14,7 @@ All notable changes to CRUMBS are documented in this file.
 ### Changed
 
 - Documentation: `platform-setup.md` says ESP32 is built in CI but not yet run on hardware, where it called it a tested core; the roadmap's 1,000 msg/s target says it applies to small unconfirmed SETs, gives the bounds the default query delay sets on queries and confirmed SETs, and says its footprint target is CRUMBS's own share.
+- Documentation: three diagrams are now TikZ figures built to SVG, in place of mermaid, so they can also go into print: the confirmed-SET sequence and the family contract in `architecture.md`, and the acknowledgement classification in `protocol.md`. Each is drawn from the code it shows (`crumbs_controller_send_confirmed()`, `crumbs_ops.h`, `crumbs_ack_classify()`).
 - Documentation and examples name no downstream project: `platform-setup.md` replaces its measured-buses section with a pointer to `bench/`, and describes the buses behind its figures electrically; `protocol.md`, the mixed-bus check's README, `CONTRIBUTING.md`, the Python README and the roadmap drop the project names; `simple_linux_controller` and `advanced_controller` say peripheral, not slice.
 - `mixed_bus_lab_validation` expects its CRUMBS devices at `0x13`, `0x14` and `0x15`, where `0x0A` was the first. (#156)
 - Documentation: `protocol.md` names the library release of each protocol version, 0.16.0 for protocol 1.1 and 0.18.0 for protocol 1.2, in the opening paragraph and beside the reserved opcodes. (#157)

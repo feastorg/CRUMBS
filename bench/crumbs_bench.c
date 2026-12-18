@@ -75,6 +75,9 @@ typedef struct
     unsigned write_fail;
     unsigned read_fail;
     unsigned opcode_mismatch;
+    unsigned payload_mismatch; /* CRC passed, bytes differ from the reference reply */
+    int have_ref;
+    crumbs_message_t ref;      /* first good reply, when the reply is fixed (opcode 0x00) */
     double rtt_min_ms;
     double rtt_max_ms;
     double rtt_sum_ms;
@@ -259,9 +262,12 @@ static void phase_cycles(crumbs_context_t *ctx,
 {
     size_t d;
     unsigned i;
+    const double t_start = now_ms();
 
     printf("== Phase 2: %u SET_REPLY(0x%02X)+read cycles per device, delay=%u us ==\n",
            cfg->cycles, cfg->opcode, cfg->delay_us);
+    if (cfg->opcode == 0x00u)
+        printf("  each reply is compared byte for byte with the device's first good one\n");
 
     for (d = 0u; d < device_count; ++d)
     {
@@ -289,6 +295,8 @@ static void phase_cycles(crumbs_context_t *ctx,
             if (rc != 0)
             {
                 ++dev->write_fail;
+                printf("FAIL label=%s addr=0x%02X cycle=%u t_ms=%.1f stage=write rc=%d\n",
+                       cfg->label, dev->addr, i, t0 - t_start, rc);
                 continue;
             }
 
@@ -301,12 +309,39 @@ static void phase_cycles(crumbs_context_t *ctx,
             if (rc != 0)
             {
                 ++dev->read_fail;
+                printf("FAIL label=%s addr=0x%02X cycle=%u t_ms=%.1f stage=read rc=%d\n",
+                       cfg->label, dev->addr, i, t0 - t_start, rc);
                 continue;
             }
 
             if (reply.opcode != cfg->opcode)
             {
                 ++dev->opcode_mismatch;
+                printf("FAIL label=%s addr=0x%02X cycle=%u t_ms=%.1f stage=opcode got=0x%02X\n",
+                       cfg->label, dev->addr, i, t0 - t_start, reply.opcode);
+            }
+            else if (cfg->opcode == 0x00u)
+            {
+                /* The version reply never changes, so any reply that passed the
+                 * CRC but differs from the first one is undetected corruption. */
+                if (!dev->have_ref)
+                {
+                    dev->ref = reply;
+                    dev->have_ref = 1;
+                }
+                else if (reply.type_id != dev->ref.type_id ||
+                         reply.data_len != dev->ref.data_len ||
+                         memcmp(reply.data, dev->ref.data, reply.data_len) != 0)
+                {
+                    unsigned b;
+                    ++dev->payload_mismatch;
+                    printf("FAIL label=%s addr=0x%02X cycle=%u t_ms=%.1f stage=payload type=0x%02X len=%u data=",
+                           cfg->label, dev->addr, i, t0 - t_start, reply.type_id,
+                           (unsigned)reply.data_len);
+                    for (b = 0u; b < reply.data_len && b < CRUMBS_MAX_PAYLOAD; ++b)
+                        printf("%02X", reply.data[b]);
+                    printf("\n");
+                }
             }
 
             ++dev->ok;
@@ -321,9 +356,10 @@ static void phase_cycles(crumbs_context_t *ctx,
             }
         }
 
-        printf("  0x%02X type=0x%02X  ok=%u write_fail=%u read_fail=%u opcode_mismatch=%u\n",
+        printf("  0x%02X type=0x%02X  ok=%u write_fail=%u read_fail=%u opcode_mismatch=%u "
+               "payload_mismatch=%u\n",
                dev->addr, dev->type_id, dev->ok, dev->write_fail,
-               dev->read_fail, dev->opcode_mismatch);
+               dev->read_fail, dev->opcode_mismatch, dev->payload_mismatch);
     }
     printf("\n");
 }
@@ -536,6 +572,7 @@ int main(int argc, char **argv)
     unsigned total_write_fail = 0u;
     unsigned total_read_fail = 0u;
     unsigned total_mismatch = 0u;
+    unsigned total_payload_mismatch = 0u;
     double total_rtt_ms = 0.0;
     uint32_t crc_errors;
     unsigned set_bad = 0u;
@@ -717,6 +754,7 @@ int main(int argc, char **argv)
         total_write_fail += devices[d].write_fail;
         total_read_fail += devices[d].read_fail;
         total_mismatch += devices[d].opcode_mismatch;
+        total_payload_mismatch += devices[d].payload_mismatch;
         total_rtt_ms += devices[d].rtt_sum_ms;
     }
 
@@ -726,9 +764,10 @@ int main(int argc, char **argv)
         const device_stats_t *dev = &devices[d];
         double mean = (dev->ok > 0u) ? (dev->rtt_sum_ms / (double)dev->ok) : 0.0;
         printf("RESULT label=%s addr=0x%02X type=0x%02X ok=%u write_fail=%u read_fail=%u "
-               "opcode_mismatch=%u rtt_min_ms=%.3f rtt_mean_ms=%.3f rtt_max_ms=%.3f\n",
+               "opcode_mismatch=%u payload_mismatch=%u rtt_min_ms=%.3f rtt_mean_ms=%.3f "
+               "rtt_max_ms=%.3f\n",
                cfg.label, dev->addr, dev->type_id, dev->ok, dev->write_fail,
-               dev->read_fail, dev->opcode_mismatch,
+               dev->read_fail, dev->opcode_mismatch, dev->payload_mismatch,
                (dev->ok > 0u) ? dev->rtt_min_ms : 0.0, mean, dev->rtt_max_ms);
     }
 
@@ -737,9 +776,9 @@ int main(int argc, char **argv)
            cfg.label, device_count, cfg.scan_reps, full_scans, cfg.cycles,
            cfg.strict, cfg.delay_us, cfg.opcode);
     printf("RESULT label=%s total_ok=%u total_write_fail=%u total_read_fail=%u "
-           "total_opcode_mismatch=%u crc_errors=%u\n",
+           "total_opcode_mismatch=%u total_payload_mismatch=%u crc_errors=%u\n",
            cfg.label, total_ok, total_write_fail, total_read_fail,
-           total_mismatch, (unsigned)crc_errors);
+           total_mismatch, total_payload_mismatch, (unsigned)crc_errors);
 
     if (total_ok > 0u)
     {
@@ -754,5 +793,6 @@ int main(int argc, char **argv)
 
     /* Non-zero exit if anything failed, so a sweep driver notices without
      * parsing. A clean run is the only exit 0. */
-    return (total_write_fail == 0u && total_read_fail == 0u && crc_errors == 0u && set_bad == 0u) ? 0 : 3;
+    return (total_write_fail == 0u && total_read_fail == 0u && crc_errors == 0u &&
+            total_mismatch == 0u && total_payload_mismatch == 0u && set_bad == 0u) ? 0 : 3;
 }

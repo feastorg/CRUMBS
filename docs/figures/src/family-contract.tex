@@ -1,0 +1,52 @@
+% The family contract (docs/architecture.md#the-family-contract): one header,
+% built into both the controller and the peripheral, and what the compiler
+% checks when it is.
+\documentclass[border=6pt]{standalone}
+\usepackage{crumbs-fig}
+\usetikzlibrary{fit}
+\begin{document}
+\begin{tikzpicture}[
+    macro/.style={draw, fill=crumbsHeader, rounded corners=2pt, align=left,
+                  font=\footnotesize, inner sep=4pt, text width=4.8cm},
+    side/.style={draw, fill=crumbsData, rounded corners=2pt, align=center,
+                 font=\footnotesize, inner sep=5pt, text width=3.3cm, minimum height=2.2cm},
+    arr/.style={-{Stealth[length=5pt]}, thick},
+    lab/.style={font=\scriptsize, text=crumbsNote, align=center},
+  ]
+  % the header
+  \node[macro] (fam) at (0, 0)
+    {\texttt{CRUMBS\_DEFINE\_FAMILY}\\type ID and opcode list};
+  \node[macro, below=0.25cm of fam] (pay)
+    {\texttt{CRUMBS\_DEFINE\_PAYLOAD}\\struct, field order, pack and unpack};
+  \node[macro, below=0.25cm of pay] (ops)
+    {\texttt{CRUMBS\_DEFINE\_SEND\_OP},\\\texttt{\_SEND\_OP\_0}, \texttt{\_GET\_OP}\\controller functions};
+  \node[draw, thick, rounded corners=3pt, inner sep=6pt, fit=(fam) (pay) (ops)] (hdr) {};
+  \node[font=\small\bfseries, anchor=south] at (hdr.north) {family header, e.g.\ \texttt{led\_ops.h}};
+
+  % the two sides
+  \node[side] (ctrl) at (-6.0, -1.25)
+    {\textbf{controller firmware}\\(Arduino, Linux C)\\calls the generated\\send and get functions};
+  \node[side] (per) at (6.0, -1.25)
+    {\textbf{peripheral firmware}\\registers a handler\\per opcode; unpacks\\requests, packs replies};
+
+  \draw[arr] (hdr.west |- ops.west) -- node[lab, below] {compiled in} (ctrl.east |- ops.west);
+  \draw[arr] (hdr.west |- pay.west) -- (ctrl.east |- pay.west);
+  \draw[arr] (hdr.east |- fam.east) -- node[lab, above] {compiled in} (per.west |- fam.east);
+  \draw[arr] (hdr.east |- pay.east) -- (per.west |- pay.east);
+
+  % run time
+  \draw[{Stealth[length=5pt]}-{Stealth[length=5pt]}, densely dashed, thick, crumbsNote]
+    (ctrl.south) -- ++(0, -1.25) -| node[lab, pos=0.25, below] {I\textsuperscript{2}C frames at run time:
+      \texttt{type\_id}, \texttt{opcode}, packed payload, CRC} (per.south);
+
+  % what the compiler checks
+  \node[draw, fill=crumbsIsr, rounded corners=2pt, align=left, font=\footnotesize,
+        inner sep=5pt, text width=13.4cm, anchor=north] at (0, -4.25)
+    {\textbf{Checked when either side compiles:} the type ID is \texttt{0x01}--\texttt{0xFF};
+     every opcode is \texttt{0x01}--\texttt{0xFF}, not a reserved one, and distinct from
+     the others; each payload's fields add up to its declared length, at most 27 bytes.\\[2pt]
+     \textbf{Not checked:} code that indexes \texttt{data[]} by hand instead of the codec,
+     and two sides built from different revisions of the header; the version reply
+     (opcode \texttt{0x00}) is for that.};
+\end{tikzpicture}
+\end{document}

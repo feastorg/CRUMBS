@@ -30,6 +30,16 @@ the target has the frame, a corrupted reply on the read, where a target
 that stretches the clock meets a controller that may not honour it
 ([When the reply is built](../docs/protocol.md#when-the-reply-is-built)).
 
+With the default query, opcode `0x00`, the reply is the device's version,
+which never changes, so each reply that passes the CRC is also compared byte
+for byte with the device's first good one. One that differs is counted as
+`payload_mismatch`: corruption the CRC did not catch, such as a reply cut
+short and padded with `0xFF` that happens to check. Every failure prints a
+`FAIL` line with its cycle number, time and stage (`write`, `read`, `opcode`
+or `payload`, with the bytes), so failures can be checked for clustering;
+the intervals in phase 4 assume they are independent. A run with any
+mismatch exits 3.
+
 **Phase 3: the CRC counter.** `crumbs_get_crc_error_count()` over phase 2's
 frames. Phase 1 probes addresses that may not be CRUMBS devices, so the
 counter is reset between the phases. A zero is a result: it bounds the rate.

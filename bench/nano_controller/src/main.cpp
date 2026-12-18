@@ -77,6 +77,9 @@ struct device_stats
     uint32_t write_fail;
     uint32_t read_fail;
     uint32_t opcode_mismatch;
+    uint32_t payload_mismatch; /* CRC passed, bytes differ from the first good reply */
+    bool have_ref;
+    crumbs_message_t ref;
     uint32_t rtt_min_us;
     uint32_t rtt_max_us;
     uint64_t rtt_sum_us;
@@ -115,6 +118,18 @@ static void kv_hex(const __FlashStringHelper *key, uint8_t v)
     Serial.print(key);
     Serial.print('=');
     hex2(v);
+}
+
+/* One FAIL line per failure, as the Linux harness prints: cycle, time, stage. */
+static void fail_line(uint8_t addr, unsigned cycle, const __FlashStringHelper *stage)
+{
+    Serial.print(F("FAIL label="));
+    Serial.print(label);
+    kv_hex(F("addr"), addr);
+    kv(F("cycle"), cycle);
+    kv(F("t_ms"), millis());
+    Serial.print(F(" stage="));
+    Serial.print(stage);
 }
 
 /* ------------------------------------------------------------------ phase 1 */
@@ -191,6 +206,8 @@ static void phase_cycles()
             if (crumbs_controller_send(&ctx, dev->addr, &q, crumbs_arduino_wire_write, NULL) != 0)
             {
                 ++dev->write_fail;
+                fail_line(dev->addr, i, F("write"));
+                Serial.println();
                 continue;
             }
             if (BENCH_DELAY_US >= 1000UL)
@@ -202,10 +219,43 @@ static void phase_cycles()
             if (rc != 0)
             {
                 ++dev->read_fail;
+                fail_line(dev->addr, i, F("read"));
+                Serial.println();
                 continue;
             }
             if (reply.opcode != BENCH_OPCODE)
+            {
                 ++dev->opcode_mismatch;
+                fail_line(dev->addr, i, F("opcode"));
+                kv_hex(F("got"), reply.opcode);
+                Serial.println();
+            }
+            else if (BENCH_OPCODE == 0x00u)
+            {
+                /* The version reply never changes: a CRC-valid reply that
+                 * differs from the first one is undetected corruption. */
+                if (!dev->have_ref)
+                {
+                    dev->ref = reply;
+                    dev->have_ref = true;
+                }
+                else if (reply.type_id != dev->ref.type_id || reply.data_len != dev->ref.data_len ||
+                         memcmp(reply.data, dev->ref.data, reply.data_len) != 0)
+                {
+                    ++dev->payload_mismatch;
+                    fail_line(dev->addr, i, F("payload"));
+                    kv_hex(F("type"), reply.type_id);
+                    kv(F("len"), reply.data_len);
+                    Serial.print(F(" data="));
+                    for (uint8_t b = 0u; b < reply.data_len && b < CRUMBS_MAX_PAYLOAD; ++b)
+                    {
+                        if (reply.data[b] < 0x10u)
+                            Serial.print('0');
+                        Serial.print(reply.data[b], HEX);
+                    }
+                    Serial.println();
+                }
+            }
             ++dev->ok;
             dev->rtt_sum_us += dt;
             if (dt < dev->rtt_min_us)
@@ -349,7 +399,7 @@ static int run()
     set_bad = phase_set();
 #endif
 
-    uint32_t tot_ok = 0, tot_wf = 0, tot_rf = 0, tot_mm = 0;
+    uint32_t tot_ok = 0, tot_wf = 0, tot_rf = 0, tot_mm = 0, tot_pm = 0;
     Serial.println(F("== Phase 3: summary =="));
     for (size_t d = 0u; d < device_count; ++d)
     {
@@ -361,6 +411,7 @@ static int run()
         kv(F("write_fail"), dev->write_fail);
         kv(F("read_fail"), dev->read_fail);
         kv(F("opcode_mismatch"), dev->opcode_mismatch);
+        kv(F("payload_mismatch"), dev->payload_mismatch);
         kv(F("rtt_min_us"), dev->ok ? dev->rtt_min_us : 0u);
         kv(F("rtt_mean_us"), dev->ok ? (uint32_t)(dev->rtt_sum_us / dev->ok) : 0u);
         kv(F("rtt_max_us"), dev->rtt_max_us);
@@ -369,6 +420,7 @@ static int run()
         tot_wf += dev->write_fail;
         tot_rf += dev->read_fail;
         tot_mm += dev->opcode_mismatch;
+        tot_pm += dev->payload_mismatch;
     }
     result_head();
     kv(F("devices"), device_count);
@@ -384,10 +436,12 @@ static int run()
     kv(F("total_write_fail"), tot_wf);
     kv(F("total_read_fail"), tot_rf);
     kv(F("total_opcode_mismatch"), tot_mm);
+    kv(F("total_payload_mismatch"), tot_pm);
     kv(F("crc_errors"), crc_errors);
     Serial.println();
 
-    return (tot_wf == 0u && tot_rf == 0u && crc_errors == 0u && set_bad == 0u) ? 0 : 3;
+    return (tot_wf == 0u && tot_rf == 0u && crc_errors == 0u && tot_mm == 0u && tot_pm == 0u &&
+            set_bad == 0u) ? 0 : 3;
 }
 
 void setup()
